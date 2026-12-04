@@ -12,7 +12,7 @@
 <style>
 :root{
   --bg:#F1F4F8; --surface:#FFFFFF; --surface-2:#F7F9FC; --surface-3:#ECF0F5;
-  --ink:#0E1A2B; --ink-2:#425169; --ink-3:#6B7A90; --line:#D8DFE8; --line-2:#E6EBF1; --line-strong:#B9C4D2;
+  --ink:#0E1A2B; --ink-2:#425169; --ink-3:#5A6880; --line:#D8DFE8; --line-2:#E6EBF1; --line-strong:#B9C4D2;
   --accent:#2C59E0; --accent-hover:#1E46C4; --accent-soft:#E9EFFD; --on-accent:#FFFFFF;
   --gold:#F2B705; --gold-soft:#FFF2C2; --gold-ink:#5A4200;
   --good:#0A7F55; --good-soft:#E2F4EB; --warn:#A24B05; --warn-soft:#FDF0DF; --bad:#BF2E28; --bad-soft:#FBE8E7;
@@ -27,7 +27,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0A0F19; --surface:#111927; --surface-2:#162032; --surface-3:#1B263B;
-    --ink:#E8EDF5; --ink-2:#AAB6C8; --ink-3:#7B889D; --line:#263249; --line-2:#1D283C; --line-strong:#3A4863;
+    --ink:#E8EDF5; --ink-2:#AAB6C8; --ink-3:#8E9BB0; --line:#263249; --line-2:#1D283C; --line-strong:#3A4863;
     --accent:#7090FF; --accent-hover:#8AA3FF; --accent-soft:#1C2848; --on-accent:#0A0F19;
     --gold:#FFC83D; --gold-soft:#3A2F0E; --gold-ink:#FFE08A;
     --good:#3CC48E; --good-soft:#10301F; --warn:#F2A24C; --warn-soft:#33240F; --bad:#FF6B63; --bad-soft:#3A1715;
@@ -39,7 +39,7 @@
 }
 :root[data-theme="dark"]{
   --bg:#0A0F19; --surface:#111927; --surface-2:#162032; --surface-3:#1B263B;
-  --ink:#E8EDF5; --ink-2:#AAB6C8; --ink-3:#7B889D; --line:#263249; --line-2:#1D283C; --line-strong:#3A4863;
+  --ink:#E8EDF5; --ink-2:#AAB6C8; --ink-3:#8E9BB0; --line:#263249; --line-2:#1D283C; --line-strong:#3A4863;
   --accent:#7090FF; --accent-hover:#8AA3FF; --accent-soft:#1C2848; --on-accent:#0A0F19;
   --gold:#FFC83D; --gold-soft:#3A2F0E; --gold-ink:#FFE08A;
   --good:#3CC48E; --good-soft:#10301F; --warn:#F2A24C; --warn-soft:#33240F; --bad:#FF6B63; --bad-soft:#3A1715;
@@ -81,7 +81,7 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .brand svg{width:28px;height:28px;flex:none}
 .crumb{display:flex;align-items:center;gap:8px;min-width:0}
 .crumb-sep{color:var(--line-strong);font-size:18px}
-.top-title{font-weight:500;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:38vw;color:var(--ink-2)}
+.top-title{margin:0;font-weight:500;font-size:14.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:38vw;color:var(--ink-2)}
 .saved{font-size:12.5px;color:var(--ink-3);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .saved svg.i{width:14px;height:14px}
 .spacer{flex:1}
@@ -351,6 +351,9 @@ dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
 .slide-prev img{width:100%;height:100%;display:block}
 .prev-cap{font-size:12.5px;color:var(--ink-3);margin:8px 2px 0}
 .exp-list{display:flex;flex-direction:column;gap:7px}
+.exp-warn{display:flex;gap:9px;align-items:flex-start;background:var(--warn-soft);color:var(--warn);border-radius:11px;padding:10px 12px;margin:0 0 16px;font-size:13px}
+.exp-warn[hidden]{display:none}
+.exp-warn svg.i{width:17px;height:17px;flex:none;margin-top:1px}
 .exp-sec{font-size:12.5px;color:var(--ink-3);margin:8px 2px 0;font-weight:500}
 .exp-sec:first-child{margin-top:0}
 .exp{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 12px;transition:border-color .15s,background .15s}
@@ -412,7 +415,7 @@ dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E1A2B"/><path d="M11 16C16 16 15 9 21 9M11 16C16 16 15 23 21 23" stroke="#F2B705" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="6" y="13" width="6" height="6" rx="1.5" fill="#fff"/><circle cx="23" cy="9" r="3" fill="#fff"/><path d="M21 23l5-3.2v6.4z" fill="#fff"/></svg>
     <span>EMV Decision Tree</span>
   </button>
-  <div class="crumb ed-only"><span class="crumb-sep" aria-hidden="true">/</span><span class="top-title" id="topTitle"></span></div>
+  <div class="crumb ed-only"><span class="crumb-sep" aria-hidden="true">/</span><h1 class="top-title" id="topTitle"></h1></div>
   <span class="saved ed-only hide-sm" id="saved" aria-live="polite"></span>
   <div class="spacer"></div>
   <div class="tb-group home-only">
@@ -450,7 +453,7 @@ dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
           <button class="icon-btn" data-act="tree-max" id="btnMax" aria-label="Expand the diagram" title="Expand (Esc to close)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
           <button class="icon-btn" data-act="quick-png" aria-label="Download diagram as PNG" title="Download diagram (PNG)"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
         </div>
-        <div class="stage" id="stage"><svg id="tree" role="img" aria-label="Decision tree diagram"></svg></div>
+        <div class="stage" id="stage"><svg id="tree" role="group" aria-label="Decision tree diagram. Select a step to edit it."></svg></div>
       </section>
       <section class="card" id="detCard">
         <div class="tabs" role="tablist" aria-label="Analysis details">
@@ -472,6 +475,7 @@ dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
 <dialog id="dlgExport" aria-labelledby="dlgExpT">
   <div class="dlg-h"><div><h2 id="dlgExpT">Export</h2><p>Use this decision in a deck, a report, a spreadsheet or a message.</p></div><button class="icon-btn" data-act="close-dlg" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="dlg-b">
+    <p class="exp-warn" id="expWarn" hidden></p>
     <div class="exp-wrap">
       <div><div class="slide-prev" id="slidePrev">Preparing preview…</div><p class="prev-cap">Slide preview. The PowerPoint and image exports look like this.</p></div>
       <div class="exp-list" id="expList"></div>
@@ -482,7 +486,7 @@ dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
 <div class="scrim" data-act="tree-max"></div>
 <div class="menu" id="menu" role="menu"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="tip" id="tip" role="tooltip"></div>
+<div class="tip" id="tip" aria-hidden="true"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
 
 <script>
@@ -580,7 +584,7 @@ function prob(raw) {
   const r = num(s);
   if (!r.ok || r.empty) return { ...r, frac: false };
   if (/%/.test(s)) return { ok: true, empty: false, v: r.v, frac: false };
-  if (r.v > 0 && r.v < 1 && !/[*\/+x]/i.test(s.replace(/^-/, ''))) return { ok: true, empty: false, v: r.v, frac: true };
+  if (r.v > 0 && r.v < 1) return { ok: true, empty: false, v: r.v, frac: true };
   return { ok: true, empty: false, v: r.v / 100, frac: false };
 }
 const isExpr = raw => /[a-z%*\/+()x×]/i.test(String(raw || '').replace(/^\s*[-−]/, '').replace(/[$€£¥₹,\s]/g, '')) || /\d\s*[-−]\s*\d/.test(String(raw || ''));
@@ -629,9 +633,9 @@ const fileName = (t, ext) => ((String(t || 'Decision').replace(/[^\p{L}\p{N} ._-
 
 /* ---------- palettes for drawing ---------- */
 const PAL = {
-  light: { ink: '#0E1A2B', ink2: '#425169', ink3: '#6B7A90', edge: '#8996A9', surface: '#FFFFFF', line: '#D3DBE5', dec: '#16233B', decIcon: '#FFFFFF', chance: '#FFFFFF', chanceStroke: '#16233B', end: '#16233B', goldBand: 'rgba(242,183,5,0.40)', gold: '#F2B705', goldSoft: '#FFF2C2', goldInk: '#4A3600', tag: '#E9EEF5', tagInk: '#2A3A52', warn: '#B45309', focus: '#2C59E0', stage: '#F7F9FC',
+  light: { ink: '#0E1A2B', ink2: '#425169', ink3: '#5A6880', edge: '#8996A9', surface: '#FFFFFF', line: '#D3DBE5', dec: '#16233B', decIcon: '#FFFFFF', chance: '#FFFFFF', chanceStroke: '#16233B', end: '#16233B', goldBand: 'rgba(242,183,5,0.40)', gold: '#F2B705', goldSoft: '#FFF2C2', goldInk: '#4A3600', tag: '#E9EEF5', tagInk: '#2A3A52', warn: '#B45309', focus: '#2C59E0', stage: '#F7F9FC',
     series: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'] },
-  dark: { ink: '#E8EDF5', ink2: '#AAB6C8', ink3: '#7B889D', edge: '#5E6C84', surface: '#111927', line: '#2C3852', dec: '#DCE4F2', decIcon: '#111927', chance: '#111927', chanceStroke: '#DCE4F2', end: '#DCE4F2', goldBand: 'rgba(255,200,61,0.30)', gold: '#FFC83D', goldSoft: '#3A2F0E', goldInk: '#FFE08A', tag: '#1E2A42', tagInk: '#CBD5E4', warn: '#F2A24C', focus: '#7090FF', stage: '#0E1522',
+  dark: { ink: '#E8EDF5', ink2: '#AAB6C8', ink3: '#8E9BB0', edge: '#5E6C84', surface: '#111927', line: '#2C3852', dec: '#DCE4F2', decIcon: '#111927', chance: '#111927', chanceStroke: '#DCE4F2', end: '#DCE4F2', goldBand: 'rgba(255,200,61,0.30)', gold: '#FFC83D', goldSoft: '#3A2F0E', goldInk: '#FFE08A', tag: '#1E2A42', tagInk: '#CBD5E4', warn: '#F2A24C', focus: '#7090FF', stage: '#0E1522',
     series: ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'] },
 };
 const isDark = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches); };
@@ -1407,7 +1411,7 @@ function renderResults() { renderHero(); renderTree(); renderDetails(); updUndo(
 function renderHero() {
   const m = M(), s = A.sol, c = m.currency ?? '$', cm = s.cm;
   const { st, b, nx, tie } = ranked(m, s);
-  const kick = `<div class="hero-k">${I.checkC}Recommendation</div>`;
+  const kick = s.issues.length ? `<div class="hero-k">${I.alert}Provisional recommendation. Finish the inputs below to confirm it</div>` : `<div class="hero-k">${I.checkC}Recommendation</div>`;
   let main;
   if (!st.length) main = `${kick}<h2>Add an option to get an answer</h2><p>Each option needs a cost or value. The best one shows up here as you type.</p>`;
   else {
@@ -1821,6 +1825,9 @@ async function openExport() {
   const d = $('#dlgExport');
   $('#expList').innerHTML = EXPORTS.map(x => `${x.sec ? `<div class="exp-sec">${esc(x.sec)}</div>` : ''}<button class="exp" data-act="exp" data-k="${x.key}"><span class="ic">${x.icon}</span><span><b>${esc(x.name)}</b><small>${esc(x.desc)}</small></span></button>`).join('');
   $('#slidePrev').innerHTML = 'Preparing preview…';
+  const iss = A.sol.issues;
+  $('#expWarn').hidden = !iss.length;
+  if (iss.length) $('#expWarn').innerHTML = `${I.alert}<span>${iss.length === 1 ? 'One input is' : iss.length + ' inputs are'} still missing or invalid, so exports will show a provisional answer. First: ${esc(iss[0].msg)}.</span>`;
   d.showModal();
   try { const png = await slidePng(); $('#slidePrev').innerHTML = `<img src="${png}" alt="Slide preview">`; } catch (e) { $('#slidePrev').textContent = 'Preview unavailable'; }
 }
