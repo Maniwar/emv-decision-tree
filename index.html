@@ -764,6 +764,19 @@ const EXAMPLES = [
       { name: 'Release the team now', type: 'chance', q: 'Will the customer sign the Phase 2 SOW?', kids: [
         { name: 'Signs, new team ramps up', prob: '80', value: '400K + 600K', vNote: 'Signed deal with our own team $400K + Phase 2 margin $600K', cost: '300K', cNote: 'Ramp-up for a new team: onboarding, knowledge transfer and rework' },
         { name: 'Customer doesn’t sign', prob: '20', value: '400K', vNote: 'Margin on the signed deal staffed with our own team' }] }] } },
+  { key: 'event', name: 'Indoors or outdoors?', desc: 'Plan an event around the weather forecast: outdoors, outdoors with a rain tent as backup, or an indoor hall.', spec: {
+    title: 'Host the summer fundraiser outdoors or indoors?', mode: 'value',
+    notes: 'Ticketed fundraiser. Each guest is worth about $60: a $50 ticket plus about $10 in food and drink margin. The weather odds are an example, so use the forecast for your date. If storms hit, the event is cancelled and tickets are refunded.',
+    options: [
+      { name: 'Outdoors in the park', cost: '6K', cNote: 'Park permit, stage and seating', type: 'chance', q: 'What will the weather be?', kids: [
+        { name: 'Sunny', prob: '60', pNote: 'Example forecast. Use the outlook for your event date', value: '500 * 60', vNote: '500 guests × $60 each (ticket plus food and drink)' },
+        { name: 'Light rain', prob: '25', value: '200 * 60', vNote: 'Only about 200 guests come, or stay, in the rain' },
+        { name: 'Storms, event cancelled', prob: '15', value: '-3K', vNote: 'Tickets refunded, and $3K of vendor deposits can’t be recovered' }] },
+      { name: 'Outdoors with tent backup', cost: '6K + 1.5K', cNote: 'Park setup $6K + $1.5K to reserve a tent', type: 'chance', q: 'What will the weather be?', kids: [
+        { name: 'Sunny', prob: '60', value: '500 * 60', vNote: '500 guests × $60 each. The tent isn’t needed' },
+        { name: 'Light rain', prob: '25', value: '450 * 60', vNote: 'About 450 guests stay dry under the tent', cost: '4K', cNote: 'Crew to put the tent up on the day' },
+        { name: 'Storms, event cancelled', prob: '15', value: '-3K', vNote: 'Tents can’t be used in lightning, so the event is still cancelled' }] },
+      { name: 'Book the indoor hall', cost: '9.5K', cNote: 'Hall rental, including tables and sound system', type: 'end', value: '400 * 60', vNote: 'The hall holds 400 guests × $60, whatever the weather' }] } },
   { key: 'build', name: 'Build or upgrade', desc: 'The classic textbook case: a big build versus a smaller upgrade, with uncertain demand.', spec: {
     title: 'Build a new plant or upgrade the current one?', mode: 'value',
     notes: 'Values are revenue over the planning horizon in each demand scenario. Upfront costs are the investment for each option.',
@@ -1634,7 +1647,7 @@ function renderWhatIf(el) {
   const cand = cands[ci];
   const group = wiGroup(m, s, cand);
   const sameNow = group.every(g => { const a = kidsOf(m, m.nodes[g]).map(k => s.pv[k] ?? 0), b = kidsOf(m, m.nodes[cand.c]).map(k => s.pv[k] ?? 0); return a.every((v, i) => Math.abs(v - b[i]) < 0.0005); });
-  if (!A.wi || A.wi.k !== cand.k) A.wi = { k: cand.k, linked: group.length > 1 && sameNow };
+  if (!A.wi || A.wi.k !== cand.k || A.wi.linked === undefined) A.wi = { k: cand.k, linked: group.length > 1 && sameNow };
   const linked = A.wi.linked && group.length > 1;
   const used = linked ? group : [cand.c];
   const { pts, bes, rootKids } = wiCurve(m, cand, used);
@@ -1768,7 +1781,8 @@ function slideSVG(m, s, css) {
   const subY = 120 + (tl.length - 1) * 62 + 48;
   o += `<text x="90" y="${subY}" font-size="24" fill="${ink3}">Decision tree analysis using expected monetary value (EMV). ${cm ? 'Lowest expected cost wins.' : 'Highest expected value wins.'}</text>`;
   const notes = numberNotes(m, s); const NMAX = 6;
-  const shownN = notes.length > NMAX ? notes.slice(0, NMAX - 1) : notes; const moreN = notes.length - shownN.length;
+  const ordered = [...notes].sort((a, b2) => (s.onPath[a.id] ? 0 : 1) - (s.onPath[b2.id] ? 0 : 1) || a.n - b2.n);
+  const shownN = notes.length > NMAX ? ordered.slice(0, NMAX - 1) : ordered; const moreN = notes.length - shownN.length;
   const cellLines = shownN.map(x => wrap(x.note, 90, 2));
   const rowH = []; for (let i = 0; i < shownN.length + (moreN ? 1 : 0); i += 2) rowH.push(34 + 23 * Math.max(cellLines[i]?.length || 1, cellLines[i + 1]?.length || 1));
   const rowY = []; rowH.reduce((acc, h, i) => (rowY[i] = acc, acc + h), 0);
@@ -1841,7 +1855,8 @@ async function exportPPTX() {
   sl.addText(m.title || 'Untitled decision', { x: 0.55, y: 0.28, w: 12.2, h: 0.72, fontFace: 'Arial', fontSize: tLen > 80 ? 18 : tLen > 60 ? 21 : 26, bold: true, color: '0E1A2B', valign: 'middle', fit: 'shrink' });
   sl.addText(`Decision tree analysis using expected monetary value (EMV). ${cm ? 'Lowest expected cost wins.' : 'Highest expected value wins.'}`, { x: 0.55, y: 1.0, w: 12.2, h: 0.35, fontFace: 'Arial', fontSize: 12, color: '6B7A90' });
   const tp = await treePng(m, s, 2.5, { noTitle: true, clear: true });
-  const notes = numberNotes(m, s); const NMAX = 6; const shownN = notes.length > NMAX ? notes.slice(0, NMAX - 1) : notes; const moreN = notes.length - shownN.length;
+  const notes = numberNotes(m, s); const NMAX = 6; const ordered = [...notes].sort((a, b2) => (s.onPath[a.id] ? 0 : 1) - (s.onPath[b2.id] ? 0 : 1) || a.n - b2.n);
+  const shownN = notes.length > NMAX ? ordered.slice(0, NMAX - 1) : ordered; const moreN = notes.length - shownN.length;
   const nRows = Math.ceil((shownN.length + (moreN ? 1 : 0)) / 2); const bandH = notes.length ? 0.38 + nRows * 0.44 : 0; const bandTop = 6.9 - bandH;
   const bx = 0.45, by = 1.5, bw = 7.75, bh = notes.length ? bandTop - 0.2 - by : 5.35; const r = Math.min(bw / tp.W, bh / tp.H); const iw = tp.W * r, ih = tp.H * r;
   sl.addShape(pptx.ShapeType.roundRect, { x: bx - 0.05, y: by - 0.05, w: bw + 0.1, h: bh + 0.1, fill: { color: 'F5F7FB' }, line: { color: 'F5F7FB' }, rectRadius: 0.12 });
