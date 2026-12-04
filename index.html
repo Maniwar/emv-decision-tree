@@ -147,7 +147,14 @@ body[data-view="home"] #home{display:block}
 
 /* editor layout */
 #editor{display:none}
-body[data-view="editor"] #editor{display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);height:calc(100vh - 60px)}
+body[data-view="editor"] #editor{display:grid;grid-template-columns:var(--bw,440px) minmax(0,1fr);height:calc(100vh - 60px);position:relative}
+.resizer{position:absolute;top:0;bottom:0;left:calc(var(--bw,440px) - 5px);width:10px;cursor:col-resize;z-index:6;touch-action:none;outline:none}
+.resizer::after{content:'';position:absolute;top:0;bottom:0;left:5px;width:1px;background:transparent;transition:background .15s,width .15s,left .15s}
+.resizer:hover::after,.resizer.drag::after,.resizer:focus-visible::after{background:var(--accent);width:3px;left:4px}
+.resizer .grip{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:40px;border-radius:7px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;opacity:0;transition:opacity .15s;box-shadow:0 1px 3px rgba(14,26,43,.12)}
+.resizer:hover .grip,.resizer.drag .grip,.resizer:focus-visible .grip{opacity:1}
+.resizer .grip::before{content:'';width:4px;height:16px;border-left:1.5px solid var(--ink-3);border-right:1.5px solid var(--ink-3)}
+body.resizing{cursor:col-resize;user-select:none}
 .build{overflow:auto;border-right:1px solid var(--line);background:var(--surface);padding:24px 22px 120px;scroll-behavior:smooth}
 .results{overflow:auto;padding:22px 26px 80px;display:flex;flex-direction:column;gap:18px;min-width:0}
 .mtabs{display:none}
@@ -199,7 +206,7 @@ body[data-view="editor"] #editor{display:grid;grid-template-columns:minmax(380px
 .q-in{width:100%;border:1px solid transparent;background:transparent;font-size:13px;color:var(--ink);padding:6px 8px;border-radius:7px;margin-bottom:4px;font-weight:500}
 .q-in:hover{border-color:var(--line)}
 .q-in:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:var(--focus)}
-.oc-h,.oc-row{display:grid;grid-template-columns:minmax(0,1fr) 76px 112px 26px;gap:6px;align-items:center}
+.oc-h,.oc-row{display:grid;grid-template-columns:minmax(0,1fr) 68px 128px 26px;gap:6px;align-items:center}
 .oc-h{font-size:11.5px;color:var(--ink-3);padding:0 2px 3px 8px}
 .oc-h .r{text-align:right;padding-right:8px}
 .oc{padding:3px 0}
@@ -229,6 +236,36 @@ body[data-view="editor"] #editor{display:grid;grid-template-columns:minmax(380px
 .add-btn{display:flex;align-items:center;justify-content:center;gap:7px;border:1.5px dashed var(--line-strong);background:transparent;border-radius:11px;padding:11px 12px;color:var(--ink-2);width:100%;font-weight:500;transition:border-color .15s,color .15s,background .15s}
 .add-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .add-btn.sm{padding:8px 10px;font-size:13px}
+.note-links{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin:0 0 8px;color:var(--ink-3)}
+.note-links[hidden]{display:none}
+.note-links>svg.i{width:14px;height:14px;margin-right:-8px}
+.note-add{border:0;background:none;color:var(--accent);font-size:12.5px;font-weight:500;padding:2px 0;border-radius:4px}
+.note-add:hover{text-decoration:underline;text-underline-offset:2px}
+.note-add.nudge{color:var(--warn)}
+.note-add[hidden]{display:none}
+.frow + .note-links{margin-left:138px}
+.note-row{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:3px 3px 3px 7px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px}
+.ocs .note-row,.subdec .note-row{background:var(--surface)}
+.note-row:focus-within{border-color:var(--accent);box-shadow:var(--focus)}
+.nk{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;flex:none;color:var(--ink-3)}
+.nk svg.i{width:15px;height:15px}
+.nk.has-n{background:var(--ink);color:var(--surface);font-size:11px;font-weight:700}
+.note-lbl{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.note-in{flex:1;min-width:0;border:0;background:transparent;font-size:13px;line-height:1.4;padding:5px 0;outline:none;color:var(--ink);resize:none;overflow:hidden;font-family:inherit;display:block}
+.note-row{align-items:flex-start}
+.note-row .nk,.note-row .note-lbl{margin-top:5px}
+.note-row .icon-btn{margin-top:1px}
+.oc>.note-row,.oc>.note-links{margin-left:6px}
+.oc>.note-links{margin-top:3px}
+.calc-h{font-size:14px;margin:20px 0 6px;font-weight:600}
+.nlist{list-style:none;margin:0;padding:0}
+.nlist li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line-2)}
+.nlist .t{font-size:13px;color:var(--ink-2)}
+.nlist .t b{color:var(--ink);font-weight:600}
+.nlist .frm{color:var(--ink-3)}
+.nlist .f{font-size:13.5px;color:var(--ink);margin-top:2px}
+.ux-note{display:flex;gap:8px;align-items:flex-start;color:var(--warn);font-size:13px;margin:10px 0 0}
+.ux-note svg.i{width:16px;height:16px;flex:none;margin-top:2px}
 .notes{width:100%;min-height:96px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;resize:vertical;background:var(--surface);line-height:1.5}
 .notes:focus{outline:none;border-color:var(--accent);box-shadow:var(--focus)}
 .select{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 10px;max-width:100%}
@@ -353,6 +390,7 @@ dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
 .exp-list{display:flex;flex-direction:column;gap:7px}
 .exp-warn{display:flex;gap:9px;align-items:flex-start;background:var(--warn-soft);color:var(--warn);border-radius:11px;padding:10px 12px;margin:0 0 16px;font-size:13px}
 .exp-warn[hidden]{display:none}
+.exp-warn.info{background:var(--accent-soft);color:var(--ink)}
 .exp-warn svg.i{width:17px;height:17px;flex:none;margin-top:1px}
 .exp-sec{font-size:12.5px;color:var(--ink-3);margin:8px 2px 0;font-weight:500}
 .exp-sec:first-child{margin-top:0}
@@ -377,11 +415,13 @@ dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
 .tip b{font-weight:600}
 
 @media (max-width:1180px){
-  body[data-view="editor"] #editor{grid-template-columns:minmax(340px,400px) minmax(0,1fr)}
+  body[data-view="editor"] #editor{grid-template-columns:var(--bw,400px) minmax(0,1fr)}
+  .resizer{left:calc(var(--bw,400px) - 5px)}
   .hero{grid-template-columns:1fr;gap:22px}
 }
 @media (max-width:900px){
   body[data-view="editor"] #editor{display:block;height:auto}
+  .resizer{display:none}
   .build,.results{overflow:visible;border:0;height:auto}
   .build{padding:18px 16px 60px}
   .results{padding:16px 16px 60px}
@@ -398,6 +438,7 @@ dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
   .wrap{padding:24px 16px 60px}
 }
 @media (max-width:520px){
+  .frow + .note-links{margin-left:0}
   .brand span{display:none}
   .crumb{display:none!important}
   .frow{grid-template-columns:1fr;gap:5px}
@@ -438,6 +479,7 @@ dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
       <button role="tab" data-act="mtab" data-v="results" aria-selected="false">Answer and tree</button>
     </div>
     <div class="build" id="build"></div>
+    <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" aria-label="Resize the form panel. Use the left and right arrow keys." aria-valuemin="320" aria-valuemax="860" aria-valuenow="440" tabindex="0" title="Drag to resize. Double-click to reset."><span class="grip"></span></div>
     <div class="results" id="results">
       <section class="hero" id="hero" aria-live="polite"></section>
       <section class="card" id="treeCard">
@@ -476,6 +518,7 @@ dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
   <div class="dlg-h"><div><h2 id="dlgExpT">Export</h2><p>Use this decision in a deck, a report, a spreadsheet or a message.</p></div><button class="icon-btn" data-act="close-dlg" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="dlg-b">
     <p class="exp-warn" id="expWarn" hidden></p>
+    <p class="exp-warn info" id="expNudge" hidden></p>
     <div class="exp-wrap">
       <div><div class="slide-prev" id="slidePrev">Preparing preview…</div><p class="prev-cap">Slide preview. The PowerPoint and image exports look like this.</p></div>
       <div class="exp-list" id="expList"></div>
@@ -534,6 +577,7 @@ const I = {
   search: ic('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'),
   edit: ic('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
   folder: ic('<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/>'),
+  note: ic('<path d="M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 12h5"/>'),
   sparkle: ic('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>'),
 };
 
@@ -588,6 +632,7 @@ function prob(raw) {
   return { ok: true, empty: false, v: r.v / 100, frac: false };
 }
 const isExpr = raw => /[a-z%*\/+()x×]/i.test(String(raw || '').replace(/^\s*[-−]/, '').replace(/[$€£¥₹,\s]/g, '')) || /\d\s*[-−]\s*\d/.test(String(raw || ''));
+const hasOp = raw => { const t = String(raw || '').trim().replace(/^[-−]/, ''); return /[*\/+()x×÷]/i.test(t.replace(/[0-9.,\s$€£¥₹]*(mm|bn|k|m|b)?/gi, m0 => m0.replace(/x/gi, ''))) || /[\dkmb%)]\s*[-−–]\s*[\d$.(]/i.test(t); };
 function trimN(x, d = 2) { return String(+x.toFixed(d)); }
 function fmt(v, cur) {
   if (cur === undefined) cur = A.cur ? (A.cur.model.currency ?? '$') : '$';
@@ -644,7 +689,7 @@ const sColor = (i, P = pal()) => i < 8 ? P.series[i] : P.ink3;
 
 /* ---------- state ---------- */
 const KEY = 'emv-decision-tree:v1';
-const A = { lib: { decisions: [] }, cur: null, sol: null, hist: [], fut: [], snap: '', pending: false, zoom: 'fit', zv: 1, dtab: 'calc', focusId: null, tg: null, bestSig: '', wi: null, search: '', storeOK: true };
+const A = { noteOpen: new Set(), lib: { decisions: [] }, cur: null, sol: null, hist: [], fut: [], snap: '', pending: false, zoom: 'fit', zv: 1, dtab: 'calc', focusId: null, tg: null, bestSig: '', wi: null, search: '', storeOK: true };
 
 function readLib() {
   try { const s = localStorage.getItem(KEY); if (s) { const d = JSON.parse(s); if (d && Array.isArray(d.decisions)) return d; } }
@@ -667,12 +712,12 @@ function setSaved(state) {
 /* ---------- model ---------- */
 const M = () => A.cur.model;
 const kidsOf = (m, n) => (!n || n.type === 'end') ? [] : n.kids.filter(k => m.nodes[k]);
-function newNode(type = 'end', o = {}) { return { id: uid(), type, name: '', q: '', cost: '', prob: '', value: '', kids: [], ...o }; }
+function newNode(type = 'end', o = {}) { return { id: uid(), type, name: '', q: '', cost: '', prob: '', value: '', cNote: '', vNote: '', pNote: '', kids: [], ...o }; }
 function buildModel(spec) {
   const nodes = {}; const root = uid();
   nodes[root] = { id: root, type: 'decision', name: '', q: '', cost: '', prob: '', value: '', kids: [] };
   const add = (pid, s) => {
-    const n = newNode(s.type || 'end', { name: s.name || '', q: s.q || '', cost: s.cost || '', prob: s.prob || '', value: s.value || '' });
+    const n = newNode(s.type || 'end', { name: s.name || '', q: s.q || '', cost: s.cost || '', prob: s.prob || '', value: s.value || '', cNote: s.cNote || '', vNote: s.vNote || '', pNote: s.pNote || '' });
     nodes[n.id] = n; nodes[pid].kids.push(n.id);
     (s.kids || []).forEach(k => add(n.id, k));
   };
@@ -703,43 +748,43 @@ const EXAMPLES = [
     notes: 'Two-year view. Primary vendor costs $2.8M in year 1 and $1.9M in year 2. A late launch costs $1.25M per week, and we assume 10 weeks if it slips. A backup vendor costs $291K to stand up on time and $3.1M per year to run.',
     options: [
       { name: 'Stay with primary vendor', type: 'chance', q: 'Will the primary vendor launch on time?', kids: [
-        { name: 'On time', prob: '50', value: '2.8M + 1.9M' },
-        { name: 'Late by 10 weeks', prob: '50', value: '2.8M + 1.9M + 1.25M*10' }] },
-      { name: 'Switch to backup vendor', cost: '291K', type: 'end', value: '3.1M*2' },
-      { name: 'Keep backup on standby', cost: '291K', type: 'chance', q: 'Will the primary vendor launch on time?', kids: [
-        { name: 'On time', prob: '50', value: '2.8M + 1.9M' },
-        { name: 'Late, switch to backup', prob: '50', value: '3.1M*2' }] }] } },
+        { name: 'On time', prob: '50', value: '2.8M + 1.9M', pNote: 'Team estimate: delivery is a coin flip given the vendor’s track record', vNote: 'Primary vendor fees: $2.8M in year 1 + $1.9M in year 2' },
+        { name: 'Late by 10 weeks', prob: '50', value: '2.8M + 1.9M + 1.25M*10', vNote: 'Primary vendor fees ($2.8M + $1.9M) + 10 weeks of delay at $1.25M per week' }] },
+      { name: 'Switch to backup vendor', cost: '291K', cNote: 'One-time cost to stand up the backup vendor in time for launch', type: 'end', value: '3.1M*2', vNote: 'Backup vendor fees: $3.1M per year for two years' },
+      { name: 'Keep backup on standby', cost: '291K', cNote: 'One-time cost to have the backup vendor ready on standby', type: 'chance', q: 'Will the primary vendor launch on time?', kids: [
+        { name: 'On time', prob: '50', value: '2.8M + 1.9M', vNote: 'Primary vendor fees: $2.8M in year 1 + $1.9M in year 2' },
+        { name: 'Late, switch to backup', prob: '50', value: '3.1M*2', vNote: 'Switch to the backup vendor: $3.1M per year for two years' }] }] } },
   { key: 'team', name: 'Hold the team or release it', desc: 'Keep a services team on an unsigned SOW to protect continuity, or release them to a signed deal.', spec: {
     title: 'Hold the project team for the next SOW, or release them to a signed deal?', mode: 'value',
     notes: 'Values are project margin over the next six months across both engagements. Phase 2 is worth $600K in margin. Keeping the same team skips storming and norming and is worth about $150K in efficiency. A new team would cost about $300K in ramp-up, knowledge transfer and rework. Holding means 5 people on the bench for about 2 weeks at $10K per person per week, and the signed deal gets staffed with contractors at $150K margin instead of $400K with our own team. If Phase 2 never signs, the held team is redeployed late for about $100K.',
     options: [
-      { name: 'Hold the team for Phase 2', cost: '5 * 10K * 2', type: 'chance', q: 'Will the customer sign the Phase 2 SOW?', kids: [
-        { name: 'Customer signs Phase 2', prob: '80', value: '600K + 150K + 150K' },
-        { name: 'Customer doesn’t sign', prob: '20', value: '150K + 100K' }] },
+      { name: 'Hold the team for Phase 2', cost: '5 * 10K * 2', cNote: '5 people on the bench × $10K per person per week × 2 weeks while we wait for the signature', type: 'chance', q: 'Will the customer sign the Phase 2 SOW?', kids: [
+        { name: 'Customer signs Phase 2', prob: '80', pNote: 'Account team’s estimate of the chance the customer signs', value: '600K + 150K + 150K', vNote: 'Phase 2 margin $600K + $150K saved by keeping the same team + $150K margin on the signed deal staffed with contractors' },
+        { name: 'Customer doesn’t sign', prob: '20', value: '150K + 100K', vNote: 'Signed deal staffed with contractors $150K + held team redeployed late $100K' }] },
       { name: 'Release the team now', type: 'chance', q: 'Will the customer sign the Phase 2 SOW?', kids: [
-        { name: 'Signs, new team ramps up', prob: '80', value: '400K + 600K', cost: '300K' },
-        { name: 'Customer doesn’t sign', prob: '20', value: '400K' }] }] } },
+        { name: 'Signs, new team ramps up', prob: '80', value: '400K + 600K', vNote: 'Signed deal with our own team $400K + Phase 2 margin $600K', cost: '300K', cNote: 'Ramp-up for a new team: onboarding, knowledge transfer and rework' },
+        { name: 'Customer doesn’t sign', prob: '20', value: '400K', vNote: 'Margin on the signed deal staffed with our own team' }] }] } },
   { key: 'build', name: 'Build or upgrade', desc: 'The classic textbook case: a big build versus a smaller upgrade, with uncertain demand.', spec: {
     title: 'Build a new plant or upgrade the current one?', mode: 'value',
     notes: 'Values are revenue over the planning horizon in each demand scenario. Upfront costs are the investment for each option.',
     options: [
-      { name: 'Build new plant', cost: '120M', type: 'chance', q: 'What will demand be?', kids: [
-        { name: 'Strong demand', prob: '60', value: '200M' }, { name: 'Weak demand', prob: '40', value: '90M' }] },
-      { name: 'Upgrade current plant', cost: '50M', type: 'chance', q: 'What will demand be?', kids: [
+      { name: 'Build new plant', cost: '120M', cNote: 'Investment to build and equip the new plant', type: 'chance', q: 'What will demand be?', kids: [
+        { name: 'Strong demand', prob: '60', pNote: 'Market research forecast', value: '200M', vNote: 'Revenue with full capacity sold' }, { name: 'Weak demand', prob: '40', value: '90M', vNote: 'Revenue with much of the capacity idle' }] },
+      { name: 'Upgrade current plant', cost: '50M', cNote: 'Investment to upgrade the existing lines', type: 'chance', q: 'What will demand be?', kids: [
         { name: 'Strong demand', prob: '60', value: '120M' }, { name: 'Weak demand', prob: '40', value: '60M' }] }] } },
   { key: 'proto', name: 'Prototype first?', desc: 'Spend on a prototype to raise the odds of a successful launch, or skip it.', spec: {
     title: 'Should we build a prototype before launch?', mode: 'value',
     notes: 'Results are the net payoff of the launch. The prototype costs $100K up front.',
     options: [
-      { name: 'Build a prototype', cost: '100K', type: 'chance', q: 'How does the market respond?', kids: [
-        { name: 'Success', prob: '70', value: '500K' }, { name: 'Failure', prob: '30', value: '-50K' }] },
+      { name: 'Build a prototype', cost: '100K', cNote: 'Design, build and user testing of the prototype', type: 'chance', q: 'How does the market respond?', kids: [
+        { name: 'Success', prob: '70', pNote: 'Testing a prototype first catches most design problems before launch', value: '500K', vNote: 'Net payoff of a successful launch' }, { name: 'Failure', prob: '30', value: '-50K', vNote: 'Smaller loss, because the prototype limits how much we build' }] },
       { name: 'Skip the prototype', type: 'chance', q: 'How does the market respond?', kids: [
-        { name: 'Success', prob: '20', value: '500K' }, { name: 'Failure', prob: '80', value: '-250K' }] }] } },
+        { name: 'Success', prob: '20', pNote: 'Historical success rate for launches without a prototype', value: '500K' }, { name: 'Failure', prob: '80', value: '-250K', vNote: 'Full launch costs written off' }] }] } },
   { key: 'pilot', name: 'Pilot, then decide', desc: 'A two-step decision: run a pilot, then choose whether to roll out based on how it went.', spec: {
     title: 'Run a pilot before the full rollout?', mode: 'value',
     notes: 'Values are net benefits over three years. A pilot costs $150K. A full rollout costs $1M.',
     options: [
-      { name: 'Run a pilot first', cost: '150K', type: 'chance', q: 'How does the pilot go?', kids: [
+      { name: 'Run a pilot first', cost: '150K', cNote: 'Three-month pilot with one region', type: 'chance', q: 'How does the pilot go?', kids: [
         { name: 'Pilot works', prob: '60', type: 'decision', q: 'Roll out to everyone?', kids: [
           { name: 'Roll out', cost: '1M', type: 'chance', q: 'How many people adopt it?', kids: [
             { name: 'High adoption', prob: '80', value: '3M' }, { name: 'Low adoption', prob: '20', value: '800K' }] },
@@ -748,7 +793,7 @@ const EXAMPLES = [
           { name: 'Roll out anyway', cost: '1M', type: 'chance', q: 'How many people adopt it?', kids: [
             { name: 'High adoption', prob: '25', value: '3M' }, { name: 'Low adoption', prob: '75', value: '800K' }] },
           { name: 'Stop here', value: '0' }] }] },
-      { name: 'Roll out now', cost: '1M', type: 'chance', q: 'How many people adopt it?', kids: [
+      { name: 'Roll out now', cost: '1M', cNote: 'Full rollout to every region', type: 'chance', q: 'How many people adopt it?', kids: [
         { name: 'High adoption', prob: '50', value: '3M' }, { name: 'Low adoption', prob: '50', value: '800K' }] }] } },
 ];
 const BLANK = { title: '', mode: 'value', notes: '', options: [{ name: '', type: 'end' }, { name: '', type: 'end' }] };
@@ -873,6 +918,31 @@ function pathLabel(m, s, id) {
   return parts.join(' › ');
 }
 
+function prettyFormula(raw) {
+  return String(raw || '').trim().replace(/\s*[*xX×]\s*/g, ' × ').replace(/\s*\/\s*/g, ' ÷ ').replace(/\s*\+\s*/g, ' + ').replace(/(\S)\s*[-−]\s*(?=[\d$(.])/g, '$1 − ');
+}
+function numberNotes(m, s) {
+  const out = []; const c = m.currency ?? '$';
+  const walk = id => {
+    const n = m.nodes[id]; if (!n) return;
+    if (id !== m.root && s.par[id]) {
+      const pn = m.nodes[s.par[id]]; const where = pathLabel(m, s, id);
+      if (pn.type === 'chance' && (n.pNote || '').trim()) out.push({ id, kind: 'prob', where, item: 'Likelihood', amount: pct(s.pv[id] ?? 0), formula: '', note: n.pNote.trim() });
+      if ((n.cNote || '').trim() && s.cost[id]) out.push({ id, kind: 'cost', where, item: pn.type === 'chance' ? 'Extra cost' : 'Upfront cost', amount: fmt(s.cost[id], c), formula: hasOp(n.cost) ? prettyFormula(n.cost) : '', note: n.cNote.trim() });
+      if (n.type === 'end' && (n.vNote || '').trim()) { const r = num(n.value); if (r.ok) out.push({ id, kind: 'value', where, item: s.cm ? 'Cost' : 'Value', amount: fmt(r.v, c), formula: hasOp(n.value) ? prettyFormula(n.value) : '', note: n.vNote.trim() }); }
+    }
+    kidsOf(m, n).forEach(walk);
+  };
+  walk(m.root);
+  out.forEach((x, i) => x.n = i + 1);
+  return out;
+}
+function unexplained(m, s) {
+  const out = [];
+  const walk = id => { const n = m.nodes[id]; if (!n) return; if (id !== m.root) { if (hasOp(n.cost) && !(n.cNote || '').trim() && s.cost[id]) out.push({ id, k: 'cNote' }); if (n.type === 'end' && hasOp(n.value) && !(n.vNote || '').trim()) out.push({ id, k: 'vNote' }); } kidsOf(m, n).forEach(walk); };
+  walk(m.root); return out;
+}
+
 /* ---------- history ---------- */
 function begin() { if (!A.pending) { A.hist.push(A.snap); if (A.hist.length > 120) A.hist.shift(); A.fut = []; A.pending = true; updUndo(); } }
 function commit() { if (!A.cur) return; A.snap = JSON.stringify(M()); A.pending = false; updUndo(); }
@@ -908,6 +978,31 @@ function pctIn(id) {
   const n = M().nodes[id];
   return `<div class="num pct" data-num="${id}:prob"><input data-f="prob" data-id="${id}" value="${esc(n.prob)}" placeholder="0" inputmode="decimal" autocomplete="off" aria-label="Likelihood in percent"><span class="ad r">%</span><span class="hint"></span></div>`;
 }
+const NOTE_PH = {
+  cNote: 'How did you get this number? e.g. 5 people × $10K a week × 2 weeks',
+  cNoteX: 'What is this cost? e.g. Onboarding and training a new team',
+  vNote: 'How did you get this number? e.g. Phase 2 margin $600K + savings $150K',
+  pNote: 'Why this likelihood? e.g. The customer said yes verbally',
+};
+const NOTE_KIND = { cNote: 'cost', vNote: 'value', pNote: 'prob' };
+const noteOpen = (id, k) => { const n = M().nodes[id]; return !!((n[k] || '').trim() || A.noteOpen.has(id + ':' + k)); };
+function noteRowHTML(id, k, lbl, ph) {
+  const n = M().nodes[id];
+  return `<div class="note-row"><span class="nk" data-nk="${id}:${NOTE_KIND[k]}">${I.note}</span>${lbl ? `<span class="note-lbl">${esc(lbl)}</span>` : ''}<textarea class="note-in" rows="1" data-f="${k}" data-id="${id}" placeholder="${esc(ph || NOTE_PH[k])}" aria-label="Explain the ${esc((lbl || 'number').toLowerCase())}">${esc(n[k] || '')}</textarea><button class="icon-btn sm" data-act="rm-note" data-id="${id}" data-k="${k}" aria-label="Remove this explanation">${I.x}</button></div>`;
+}
+function noteFor(id, k, field, txt) {
+  if (noteOpen(id, k)) return noteRowHTML(id, k, '', k === 'cNote' ? NOTE_PH.cNote : NOTE_PH[k]);
+  return `<div class="note-links">${I.note}<button class="note-add" data-act="add-note" data-id="${id}" data-k="${k}" data-nl="${id}:${field}">${txt}</button></div>`;
+}
+function ocNotes(id) {
+  const m = M(), n = m.nodes[id]; const cm = m.mode === 'cost';
+  const items = [['pNote', 'prob', 'Likelihood', 'Explain the likelihood']];
+  if (n.type === 'end') items.push(['vNote', 'value', cm ? 'Cost' : 'Value', cm ? 'Explain the cost' : 'Explain the value']);
+  if (n.costOn || (n.cost && String(n.cost).trim())) items.push(['cNote', 'cost', 'Extra cost', 'Explain the extra cost']);
+  const rows = items.filter(([k]) => noteOpen(id, k)).map(([k, , l]) => noteRowHTML(id, k, l, k === 'cNote' ? NOTE_PH.cNoteX : NOTE_PH[k])).join('');
+  const links = items.filter(([k]) => !noteOpen(id, k)).map(([k, f, , t]) => `<button class="note-add" data-act="add-note" data-id="${id}" data-k="${k}" data-nl="${id}:${f}">${t}</button>`).join('');
+  return rows + (links ? `<div class="note-links">${I.note}${links}</div>` : '');
+}
 function optHTML(id, depth, idx, pid) {
   const m = M(), n = m.nodes[id], top = pid === m.root;
   const types = [['end', 'Known result'], ['chance', 'Uncertain'], ['decision', 'Another decision']];
@@ -917,7 +1012,8 @@ function optHTML(id, depth, idx, pid) {
       <button class="icon-btn" data-act="menu" data-id="${id}" aria-label="Actions for this option" aria-haspopup="menu">${I.more}</button>
     </div>
     <div class="opt-body">
-      <div class="frow"><label>Upfront cost</label>${moneyIn(id, 'cost', '0')}</div>
+      <div class="frow"><span class="lbl">Upfront cost</span>${moneyIn(id, 'cost', '0')}</div>
+      ${noteFor(id, 'cNote', 'cost', 'Explain this cost')}
       <div class="frow stack"><span class="lbl">What happens after you choose it?</span>
         <div class="seg" role="group" aria-label="What happens next">${types.map(([t, l]) => `<button data-act="type" data-id="${id}" data-t="${t}" aria-pressed="${n.type === t}">${l}</button>`).join('')}</div></div>
       ${nextHTML(id, depth)}
@@ -927,7 +1023,7 @@ function optHTML(id, depth, idx, pid) {
 }
 function nextHTML(id, depth) {
   const m = M(), n = m.nodes[id];
-  if (n.type === 'end') return `<div class="frow"><label>${m.mode === 'cost' ? 'Cost of the result' : 'Value of the result'}</label>${moneyIn(id, 'value', '0')}</div>`;
+  if (n.type === 'end') return `<div class="frow"><span class="lbl">${m.mode === 'cost' ? 'Cost of the result' : 'Value of the result'}</span>${moneyIn(id, 'value', '0')}</div>${noteFor(id, 'vNote', 'value', m.mode === 'cost' ? 'Explain this cost' : 'Explain this value')}`;
   if (n.type === 'chance') return chanceHTML(id, depth);
   return `<div class="subdec"><input class="q-in" data-f="q" data-id="${id}" value="${esc(n.q)}" placeholder="Name the next decision, e.g. Roll out to everyone?" aria-label="Next decision" autocomplete="off">
     ${kidsOf(m, n).map((k, i) => optHTML(k, depth + 1, i, id)).join('')}
@@ -956,6 +1052,7 @@ function ocHTML(id, depth, idx) {
       <button class="icon-btn sm" data-act="menu" data-id="${id}" aria-label="Actions for this outcome" aria-haspopup="menu">${I.more}</button>
     </div>
     ${showCost ? `<div class="oc-extra"><span class="lbl">Extra cost if this happens</span>${moneyIn(id, 'cost', '0')}<button class="icon-btn sm" data-act="rm-cost" data-id="${id}" aria-label="Remove extra cost">${I.x}</button></div>` : ''}
+    ${ocNotes(id)}
     ${sub}
   </div>`;
 }
@@ -984,11 +1081,13 @@ function renderBuild() {
     <div class="frow" style="margin-top:14px"><label for="curSel">Currency symbol</label>
       <select id="curSel" class="select" data-m="currency">${['$', '€', '£', '¥', '₹', 'CHF ', 'A$', 'C$', ''].map(c => `<option value="${esc(c)}" ${c === (m.currency ?? '$') ? 'selected' : ''}>${c ? esc(c.trim()) : 'None'}</option>`).join('')}</select></div>
   </div>`;
+  fitTitle(); fitNotes();
   build.scrollTop = st;
-  fitTitle();
   updateInline();
 }
 function fitTitle() { const t = build.querySelector('.title-in'); if (!t) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
+function fitNote(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+function fitNotes() { $$('.note-in', build).forEach(fitNote); }
 function updateInline() {
   const m = M(), s = A.sol, c = m.currency ?? '$';
   $$('[data-num]', build).forEach(el => {
@@ -998,6 +1097,10 @@ function updateInline() {
     else { const r = num(raw); if (!r.ok) { err = true; txt = 'Try 1.2M or 250k'; } else if (!r.empty && isExpr(raw)) txt = '= ' + fmt(r.v, c); }
     el.classList.toggle('err', err); hint.textContent = txt; el.classList.toggle('has-hint', !!txt);
   });
+  const nn = numberNotes(m, s); const nmap = new Map(nn.map(x => [x.id + ':' + x.kind, x.n]));
+  $$('[data-nk]', build).forEach(el => { const k = nmap.get(el.dataset.nk); if (k) { el.textContent = k; el.classList.add('has-n'); } else if (el.classList.contains('has-n') || !el.firstChild) { el.innerHTML = I.note; el.classList.remove('has-n'); } });
+  $$('[data-nl]', build).forEach(el => { const [id, f] = el.dataset.nl.split(':'); const n = m.nodes[id]; if (!n) return; const raw = String(n[f] ?? '').trim(); el.hidden = !raw; el.classList.toggle('nudge', f !== 'prob' && hasOp(raw)); el.title = el.classList.contains('nudge') ? 'This amount is a calculation. Say what the numbers mean so readers can follow it.' : ''; });
+  $$('.note-links', build).forEach(el => { el.hidden = !el.querySelector('.note-add:not([hidden])'); });
   $$('[data-sum]', build).forEach(el => {
     const id = el.dataset.sum; const n = m.nodes[id]; if (!n) return;
     const ks = kidsOf(m, n); const ps = ks.map(k => prob(m.nodes[k].prob));
@@ -1027,7 +1130,7 @@ function updateInline() {
 build.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.m) { begin(); M()[t.dataset.m] = t.value; if (t.dataset.m === 'title') fitTitle(); if (t.dataset.m === 'currency') { commit(); A.sol = solve(M()); renderBuild(); renderResults(); scheduleSave(); return; } changed(); return; }
-  if (t.dataset.f && t.dataset.id) { const n = M().nodes[t.dataset.id]; if (!n) return; begin(); n[t.dataset.f] = t.value; changed(); }
+  if (t.dataset.f && t.dataset.id) { const n = M().nodes[t.dataset.id]; if (!n) return; if (t.classList.contains('note-in')) fitNote(t); begin(); n[t.dataset.f] = t.value; changed(); }
 });
 build.addEventListener('change', e => { if (e.target.dataset.f || e.target.dataset.m) commit(); });
 build.addEventListener('focusin', e => { const host = e.target.closest('[data-id]'); setFocus(host ? host.dataset.id : null); });
@@ -1036,6 +1139,7 @@ build.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing) return;
   const t = e.target;
   if (t.matches('.title-in')) { e.preventDefault(); build.querySelector('.opt-name')?.focus(); return; }
+  if (t.matches('.note-in')) { e.preventDefault(); t.blur(); return; }
   if (!t.matches('.oc-row input')) return;
   e.preventDefault();
   const oc = t.closest('.oc'); const box = oc.parentElement; const f = t.dataset.f;
@@ -1228,10 +1332,9 @@ function nodeInner(it, s, m, P, o) {
     const nm = label(m, id, s.par);
     const t2 = trunc(nm, T.LEAD - (nx - lx) - 24, 13.5);
     h += `<text x="${nx}" y="-11" font-size="13.5" font-weight="600" fill="${P.ink}" font-family="${F.c}">${esc(t2)}</text>`;
-    const meta = [];
-    if (pn.type === 'chance') meta.push(`<tspan font-weight="600" fill="${P.ink2}">${pct(s.pv[id] ?? 0)}</tspan>`);
-    if (s.cost[id]) meta.push(`<tspan>cost ${esc(fmt(s.cost[id], c))}</tspan>`);
-    if (meta.length) h += `<text x="${lx}" y="18" font-size="12" fill="${P.ink3}" font-family="${F.c}">${meta.join('<tspan dx="8"> </tspan>')}</text>`;
+    let mx = lx; const mk = k => o.marks && o.marks.get(id + ':' + k);
+    if (pn.type === 'chance') { const t = pct(s.pv[id] ?? 0); h += `<text x="${mx}" y="18" font-size="12" font-weight="600" fill="${P.ink2}" font-family="${F.c}">${t}</text>`; mx += t.length * 6.6 + 4; if (mk('prob')) { h += badgeSVG(mx + 8, 14, mk('prob'), P, 7.5); mx += 18; } mx += 10; }
+    if (s.cost[id]) { const t = `cost ${fmt(s.cost[id], c)}`; h += `<text x="${mx}" y="18" font-size="12" fill="${P.ink3}" font-family="${F.c}">${esc(t)}</text>`; mx += t.length * 6 + 4; if (mk('cost')) h += badgeSVG(mx + 8, 14, mk('cost'), P, 7.5); }
     if (pruned) { const px = -T.LEAD - 16; h += `<path d="M${px - 4},7 L${px + 2},-7 M${px + 4},7 L${px + 10},-7" stroke="${P.ink2}" stroke-width="2.2" stroke-linecap="round" fill="none"/>`; }
   }
   if (isRoot || (n.type === 'decision' && ks.length) || (n.type !== 'end' && !ks.length)) {
@@ -1254,6 +1357,7 @@ function nodeInner(it, s, m, P, o) {
       const txt = fmt(s.total[id], c); const w = Math.max(70, txt.length * 8.1 + 26);
       h += `<rect x="24" y="-16" width="${w}" height="32" rx="16" fill="${on ? P.goldSoft : P.surface}" stroke="${on ? P.gold : P.line}" stroke-width="${on ? 1.5 : 1}"/>`;
       h += `<text x="${24 + w / 2}" y="5" text-anchor="middle" font-size="14.5" font-weight="700" fill="${on ? P.goldInk : P.ink}" font-family="${F.c}">${esc(txt)}</text>`;
+      if (o.marks && o.marks.get(id + ':value')) h += badgeSVG(24 + w - 1, -15, o.marks.get(id + ':value'), P, 8.5);
       if ((s.pathP[id] ?? 1) < 0.99995) h += `<text x="${24 + w / 2}" y="33" text-anchor="middle" font-size="11.5" fill="${P.ink3}" font-family="${F.c}">${pct(s.pathP[id])} chance</text>`;
     } else {
       h += `<rect x="22" y="-9" width="46" height="18" rx="9" fill="${on ? P.goldSoft : P.surface}" stroke="${on ? P.gold : P.line}" stroke-width="2"/>`;
@@ -1266,6 +1370,11 @@ function nodeInner(it, s, m, P, o) {
   }
   return h;
 }
+function badgeSVG(x, y, n, P, r = 8) {
+  const rr = n > 9 ? r + 1.5 : r;
+  return `<circle cx="${x}" cy="${y}" r="${rr}" fill="${P.ink}" stroke="${P.surface}" stroke-width="1.5"/><text x="${x}" y="${(y + r * 0.46).toFixed(1)}" text-anchor="middle" font-size="${(r * 1.38).toFixed(1)}" font-weight="700" fill="${P.surface}" font-family="${F.c}">${n}</text>`;
+}
+const marksFor = (m, s) => new Map(numberNotes(m, s).map(x => [x.id + ':' + x.kind, x.n]));
 function ensureTreeLayers() {
   if (A.tg) return;
   const svg = $('#tree');
@@ -1279,6 +1388,7 @@ function renderTree() {
   const sig = Object.keys(s.onPath).sort().join(',');
   const sigChanged = sig !== A.bestSig; A.bestSig = sig;
   svg.querySelector('.L-title').innerHTML = `<text x="${T.PADL}" y="34" font-size="15" font-weight="600" fill="${P.ink}" font-family="${F.s}">${esc(trunc(m.title || 'Untitled decision', L.W - 80, 15, 0.56))}</text>`;
+  const marks = marksFor(m, s);
   const seen = new Set(); const layN = svg.querySelector('.L-nodes'), layE = svg.querySelector('.L-edges'), layH = svg.querySelector('.L-hl');
   const raf2 = f => requestAnimationFrame(() => requestAnimationFrame(f));
   L.items.forEach(it => {
@@ -1290,7 +1400,7 @@ function renderTree() {
       const from = it.parent ? (A.tg.pos.get(it.parent.id) || it.parent) : it;
       g.style.transform = `translate(${from.x}px,${from.y}px)`; g.style.opacity = '0';
     }
-    g.innerHTML = nodeInner(it, s, m, P, { labels: true, live: true });
+    g.innerHTML = nodeInner(it, s, m, P, { labels: true, live: true, marks });
     g.setAttribute('aria-label', label(m, it.id, s.par));
     g.classList.toggle('dim', !!s.dim[it.id]); g.classList.toggle('is-focus', A.focusId === it.id);
     const tgt = `translate(${it.x}px,${it.y}px)`;
@@ -1342,7 +1452,7 @@ function applyZoom() {
 }
 /* static tree for exports */
 function treeSVG(m, s, o = {}) {
-  LM = m; const P = PAL[o.dark ? 'dark' : 'light']; const L = layoutTree(m); const labels = o.labels !== false;
+  LM = m; const P = PAL[o.dark ? 'dark' : 'light']; const L = layoutTree(m); const labels = o.labels !== false; const marks = labels ? marksFor(m, s) : null;
   let hls = '', edges = '', nodes = '';
   L.items.forEach(it => {
     if (it.parent) {
@@ -1351,7 +1461,7 @@ function treeSVG(m, s, o = {}) {
       edges += `<path d="${d}" fill="none" stroke="${s.onPath[it.id] ? P.ink : P.edge}" stroke-width="${labels ? (s.onPath[it.id] ? 2.25 : 1.6) : (s.onPath[it.id] ? 6 : 4.5)}" stroke-linecap="round"${s.dim[it.id] ? ' opacity="0.36"' : ''}/>`;
     }
     const sc = labels ? '' : ' scale(2.1)';
-    nodes += `<g transform="translate(${it.x},${it.y})${sc}"${s.dim[it.id] ? ' opacity="0.36"' : ''}>${nodeInner(it, s, m, P, { labels })}</g>`;
+    nodes += `<g transform="translate(${it.x},${it.y})${sc}"${s.dim[it.id] ? ' opacity="0.36"' : ''}>${nodeInner(it, s, m, P, { labels, marks })}</g>`;
   });
   const withTitle = labels && o.title !== false;
   const title = withTitle ? `<text x="${T.PADL}" y="34" font-size="15" font-weight="600" fill="${P.ink}" font-family="${F.s}">${esc(trunc(m.title || 'Untitled decision', L.W - 80, 15, 0.56))}</text>` : '';
@@ -1362,7 +1472,7 @@ function treeSVG(m, s, o = {}) {
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; const c = m.currency ?? '$';
     L.items.forEach(it => {
       const leaf = !kidsOf(m, it.n).length; let r = it.x + 24;
-      if (leaf && it.n.type === 'end') r = it.x + 24 + Math.max(70, fmt(s.total[it.id], c).length * 8.1 + 26) + 4; else if (leaf) r = it.x + 130;
+      if (leaf && it.n.type === 'end') r = it.x + 24 + Math.max(70, fmt(s.total[it.id], c).length * 8.1 + 26) + 12; else if (leaf) r = it.x + 130;
       x1 = Math.max(x1, r); x0 = Math.min(x0, it.parent ? it.x - T.LEAD - 30 : it.x - 46);
       y0 = Math.min(y0, it.y - (it.n.type === 'end' ? 28 : 56)); y1 = Math.max(y1, it.y + (it.parent ? 40 : 70));
     });
@@ -1384,6 +1494,12 @@ $('#tree').addEventListener('mousemove', e => {
 });
 $('#tree').addEventListener('mouseleave', hideTip);
 function nodeTip(id) {
+  const m = M(), s = A.sol, n = m.nodes[id]; if (!n) return '';
+  const nn = numberNotes(m, s).filter(x => x.id === id);
+  const base = nodeTip0(id); if (!nn.length) return base;
+  return base.replace('<br><span style="opacity:.7">Click to edit</span>', nn.map(x => `<br><b>${x.n}.</b> ${esc(x.item)} ${esc(x.amount)}: ${esc(x.note)}`).join('') + '<br><span style="opacity:.7">Click to edit</span>');
+}
+function nodeTip0(id) {
   const m = M(), s = A.sol, n = m.nodes[id], c = m.currency ?? '$'; if (!n) return '';
   const ks = kidsOf(m, n); const nm = esc(id === m.root ? (m.title || 'The decision') : label(m, id, s.par));
   if (n.type === 'end' || !ks.length) {
@@ -1458,7 +1574,8 @@ function renderDetails() {
   if (A.dtab === 'calc') {
     const steps = calcSteps(m, s);
     el.innerHTML = `<div class="tab-tools"><p class="tab-intro" style="margin:0">Expected monetary value (EMV) multiplies each outcome by its likelihood and adds them up. The tree is solved from the right-hand side back to the decision.</p><button class="btn" data-act="copy-calc">${I.copy}Copy steps</button></div>
-      ${steps.length ? `<ol class="calc">${steps.map(st => `<li class="${st.final ? 'final' : ''}"><div><div class="t">${esc(st.title)}${st.where ? ` <span style="font-weight:400;color:var(--ink-3)">(${esc(st.where)})</span>` : ''}</div><div class="f">${st.html}</div><span class="res">${esc(st.res)}</span></div></li>`).join('')}</ol>` : '<p class="empty">Add options and outcomes to see the calculation.</p>'}`;
+      ${steps.length ? `<ol class="calc">${steps.map(st => `<li class="${st.final ? 'final' : ''}"><div><div class="t">${esc(st.title)}${st.where ? ` <span style="font-weight:400;color:var(--ink-3)">(${esc(st.where)})</span>` : ''}</div><div class="f">${st.html}</div><span class="res">${esc(st.res)}</span></div></li>`).join('')}</ol>` : '<p class="empty">Add options and outcomes to see the calculation.</p>'}
+      ${notesListHTML(m, s)}`;
   } else if (A.dtab === 'paths') {
     const ps = allPaths(m, s); const st = optionStats(m, s);
     el.innerHTML = `<div class="tab-tools"><p class="tab-intro" style="margin:0">Every way this could play out. Likelihood is the chance of each path once you pick the option. Weighted results add up to the option’s EMV.</p><button class="btn" data-act="exp-csv">${I.table}Download CSV</button></div>
@@ -1471,6 +1588,12 @@ function renderDetails() {
   } else renderWhatIf(el);
 }
 
+function notesListHTML(m, s) {
+  const nn = numberNotes(m, s); const ux = unexplained(m, s);
+  return `<h4 class="calc-h">Where the numbers come from</h4>` + (nn.length ? `<ul class="nlist">${nn.map(x => `<li><span class="nk has-n">${x.n}</span><div><div class="t">${esc(x.where)}: ${esc(x.item)} <b>${esc(x.amount)}</b>${x.formula ? ` <span class="frm">= ${esc(x.formula)}</span>` : ''}</div><div class="f">${esc(x.note)}</div></div></li>`).join('')}</ul>` :
+    `<p class="empty">Nothing explained yet. Use “Explain” under any amount or likelihood to say how you got it. Each explanation gets a number that shows on the tree, the slide and the report.</p>`) +
+    (ux.length ? `<p class="ux-note">${I.alert}<span>${ux.length === 1 ? 'One amount is' : ux.length + ' amounts are'} typed as a calculation without an explanation. <button class="link-btn" data-act="explain-next">Explain ${ux.length === 1 ? 'it' : 'the first one'}</button></span></p>` : '');
+}
 /* ---------- what-if ---------- */
 function wiCandidates(m, s) {
   const out = [];
@@ -1638,30 +1761,39 @@ async function treePng(m, s, scale = 2, opts = {}) {
 function slideSVG(m, s, css) {
   const P = PAL.light, c = m.currency ?? '$', cm = s.cm; const { st, b, nx, tie } = ranked(m, s);
   const tr = treeSVG(m, s, { labels: true, title: false });
-  const ink = '#0E1A2B', ink2 = '#425169', ink3 = '#6B7A90';
+  const ink = '#0E1A2B', ink2 = '#425169', ink3 = '#5A6880';
   let o = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="${F.s}">${css ? `<style>${css}</style>` : ''}<rect width="1920" height="1080" fill="#FFFFFF"/><rect width="1920" height="12" fill="${P.gold}"/>`;
   const tl = wrap(m.title || 'Untitled decision', 52, 2);
   tl.forEach((l, i) => o += `<text x="88" y="${120 + i * 62}" font-size="52" font-weight="700" fill="${ink}" letter-spacing="-1">${esc(l)}</text>`);
   const subY = 120 + (tl.length - 1) * 62 + 48;
   o += `<text x="90" y="${subY}" font-size="24" fill="${ink3}">Decision tree analysis using expected monetary value (EMV). ${cm ? 'Lowest expected cost wins.' : 'Highest expected value wins.'}</text>`;
-  const TY = subY + 46, TH = 1080 - TY - 110, TX = 70, TW = 1110;
+  const notes = numberNotes(m, s); const NMAX = 6;
+  const shownN = notes.length > NMAX ? notes.slice(0, NMAX - 1) : notes; const moreN = notes.length - shownN.length;
+  const cellLines = shownN.map(x => wrap(x.note, 90, 2));
+  const rowH = []; for (let i = 0; i < shownN.length + (moreN ? 1 : 0); i += 2) rowH.push(34 + 23 * Math.max(cellLines[i]?.length || 1, cellLines[i + 1]?.length || 1));
+  const rowY = []; rowH.reduce((acc, h, i) => (rowY[i] = acc, acc + h), 0);
+  const bandH = notes.length ? 50 + rowH.reduce((a, b2) => a + b2, 0) : 0; const bandTop = 992 - bandH;
+  const yLimit = notes.length ? bandTop - 22 : 1080 - 110;
+  const TY = subY + 46, TH = yLimit - TY + 10, TX = 70, TW = 1110;
   o += `<rect x="${TX - 10}" y="${TY - 10}" width="${TW + 20}" height="${TH + 20}" rx="26" fill="#F5F7FB"/>`;
   o += `<svg x="${TX + 16}" y="${TY + 16}" width="${TW - 32}" height="${TH - 32}" viewBox="${tr.vb}" preserveAspectRatio="xMidYMid meet">${tr.inner}</svg>`;
   const RX = 1236, RW = 604; let y = TY - 10;
   if (b) {
-    const nl = wrap(tie ? `${b.name} or ${nx.name}` : b.name, 24, 3);
-    const ph = 150 + nl.length * 50 + (nx && !tie ? 40 : 0);
+    const recName = tie ? `${b.name} or ${nx.name}` : b.name;
+    const rfs = recName.length > 44 ? 32 : recName.length > 22 ? 36 : 42; const rlh = Math.round(rfs * 1.2);
+    const nl = wrap(recName, Math.floor(524 / (rfs * 0.54)), 3);
+    const ph = 150 + nl.length * rlh + (nx && !tie ? 40 : 0);
     o += `<rect x="${RX}" y="${y}" width="${RW}" height="${ph}" rx="26" fill="#0E1A2B"/>`;
     o += `<text x="${RX + 40}" y="${y + 54}" font-size="22" font-weight="500" fill="#A3B1C6">${tie ? 'It’s a tie' : 'Recommendation'}</text>`;
-    nl.forEach((l, i) => o += `<text x="${RX + 40}" y="${y + 108 + i * 50}" font-size="42" font-weight="700" fill="#F2B705" letter-spacing="-0.5">${esc(l)}</text>`);
-    let yy = y + 108 + (nl.length - 1) * 50 + 52;
+    nl.forEach((l, i) => o += `<text x="${RX + 40}" y="${y + 104 + i * rlh}" font-size="${rfs}" font-weight="700" fill="#F2B705" letter-spacing="-0.5">${esc(l)}</text>`);
+    let yy = y + 104 + (nl.length - 1) * rlh + 52;
     o += `<text x="${RX + 40}" y="${yy}" font-size="28" font-weight="600" fill="#F4F7FB">${cm ? 'Expected cost' : 'Expected value'} ${esc(fmt(b.ev, c))}</text>`;
     if (nx && !tie) { yy += 40; o += `<text x="${RX + 40}" y="${yy}" font-size="22" fill="#A3B1C6">${esc(trunc(`${fmt(Math.abs(nx.ev - b.ev), c)} ${cm ? 'less' : 'more'} than ${nx.name}`, 520, 22, 0.5))}</text>`; }
     y += ph + 44;
     o += `<text x="${RX}" y="${y}" font-size="21" font-weight="600" fill="${ink2}">${cm ? 'Expected cost' : 'Expected value'} by option</text>`;
     y += 18;
     const vals = st.map(q => q.ev); const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), span = (hi - lo) || 1;
-    const rh = Math.min(64, Math.max(46, (1080 - 120 - y - 150) / Math.max(1, st.length)));
+    const rh = Math.min(64, Math.max(40, (yLimit - y - 30 - (m.notes ? 90 : 0)) / Math.max(1, st.length)));
     st.slice(0, 7).forEach((q, i) => {
       const ry = y + 22 + i * rh;
       o += `<rect x="${RX}" y="${ry - 10}" width="13" height="13" rx="3" fill="${P.series[q.i] || P.ink3}"/>`;
@@ -1672,10 +1804,23 @@ function slideSVG(m, s, css) {
     });
     y += 22 + Math.min(7, st.length) * rh + 10;
   }
-  if (m.notes && y < 1080 - 150) {
-    const lines = wrap(m.notes, 54, Math.max(1, Math.floor((1080 - 110 - y - 30) / 27)));
+  if (m.notes && y < yLimit - 60) {
+    const lines = wrap(m.notes, 54, Math.max(1, Math.floor((yLimit - y - 40) / 27)));
     o += `<text x="${RX}" y="${y + 18}" font-size="19" font-weight="600" fill="${ink2}">Assumptions</text>`;
     lines.forEach((l, i) => o += `<text x="${RX}" y="${y + 50 + i * 27}" font-size="18" fill="${ink2}">${esc(l)}</text>`);
+  }
+  if (notes.length) {
+    const LP = PAL.light;
+    o += `<text x="88" y="${bandTop + 28}" font-size="21" font-weight="600" fill="${ink2}">Where the numbers come from</text>`;
+    const cw = 860;
+    shownN.forEach((x, i) => {
+      const bx = 88 + (i % 2) * (cw + 24), by = bandTop + 64 + rowY[Math.floor(i / 2)];
+      o += badgeSVG(bx + 12, by - 6, x.n, LP, 12);
+      const l1 = `${x.where}: ${x.item} ${x.amount}${x.formula ? ' = ' + x.formula : ''}`;
+      o += `<text x="${bx + 34}" y="${by}" font-size="18" font-weight="600" fill="${ink}">${esc(trunc(l1, cw - 40, 18, 0.5))}</text>`;
+      cellLines[i].forEach((ln, j) => o += `<text x="${bx + 34}" y="${by + 25 + j * 23}" font-size="17" fill="${ink2}">${esc(ln)}</text>`);
+    });
+    if (moreN) { const i = shownN.length; const bx = 88 + (i % 2) * (cw + 24), by = bandTop + 64 + rowY[Math.floor(i / 2)]; o += `<text x="${bx + 34}" y="${by}" font-size="18" fill="${ink3}">+ ${moreN} more in the PowerPoint and the report</text>`; }
   }
   o += `<line x1="88" x2="1832" y1="1010" y2="1010" stroke="#E6EBF1" stroke-width="2"/>`;
   o += `<text x="88" y="1048" font-size="18" fill="${ink3}">EMV multiplies each outcome by its likelihood and adds the results, including upfront costs. Highlighted path: recommended. Struck branches: not chosen.</text>`;
@@ -1692,10 +1837,13 @@ async function exportPPTX() {
   const pptx = new window.PptxGenJS(); pptx.layout = 'LAYOUT_WIDE'; pptx.title = m.title || 'Decision';
   const sl = pptx.addSlide(); sl.background = { color: 'FFFFFF' };
   sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.333, h: 0.08, fill: { color: 'F2B705' }, line: { color: 'F2B705' } });
-  sl.addText(m.title || 'Untitled decision', { x: 0.55, y: 0.3, w: 12.2, h: 0.75, fontFace: 'Arial', fontSize: 26, bold: true, color: '0E1A2B', valign: 'middle', fit: 'shrink' });
+  const tLen = (m.title || 'Untitled decision').length;
+  sl.addText(m.title || 'Untitled decision', { x: 0.55, y: 0.28, w: 12.2, h: 0.72, fontFace: 'Arial', fontSize: tLen > 80 ? 18 : tLen > 60 ? 21 : 26, bold: true, color: '0E1A2B', valign: 'middle', fit: 'shrink' });
   sl.addText(`Decision tree analysis using expected monetary value (EMV). ${cm ? 'Lowest expected cost wins.' : 'Highest expected value wins.'}`, { x: 0.55, y: 1.0, w: 12.2, h: 0.35, fontFace: 'Arial', fontSize: 12, color: '6B7A90' });
   const tp = await treePng(m, s, 2.5, { noTitle: true, clear: true });
-  const bx = 0.45, by = 1.5, bw = 7.75, bh = 5.35; const r = Math.min(bw / tp.W, bh / tp.H); const iw = tp.W * r, ih = tp.H * r;
+  const notes = numberNotes(m, s); const NMAX = 6; const shownN = notes.length > NMAX ? notes.slice(0, NMAX - 1) : notes; const moreN = notes.length - shownN.length;
+  const nRows = Math.ceil((shownN.length + (moreN ? 1 : 0)) / 2); const bandH = notes.length ? 0.38 + nRows * 0.44 : 0; const bandTop = 6.9 - bandH;
+  const bx = 0.45, by = 1.5, bw = 7.75, bh = notes.length ? bandTop - 0.2 - by : 5.35; const r = Math.min(bw / tp.W, bh / tp.H); const iw = tp.W * r, ih = tp.H * r;
   sl.addShape(pptx.ShapeType.roundRect, { x: bx - 0.05, y: by - 0.05, w: bw + 0.1, h: bh + 0.1, fill: { color: 'F5F7FB' }, line: { color: 'F5F7FB' }, rectRadius: 0.12 });
   sl.addImage({ data: tp.png, x: bx + (bw - iw) / 2, y: by + (bh - ih) / 2, w: iw, h: ih });
   const RX = 8.55, RW = 4.3;
@@ -1714,10 +1862,31 @@ async function exportPPTX() {
       { text: fmt(q.worst, c), options: { align: 'right', color: '425169' } }])];
     sl.addTable(rows, { x: RX, y: 3.75, w: RW, colW: [2.1, 1.15, 1.05], fontFace: 'Arial', fontSize: 10.5, border: { type: 'solid', pt: 0.5, color: 'D8DFE8' }, rowH: 0.32, valign: 'middle', autoPage: false });
   }
-  if (m.notes) sl.addText([{ text: 'Assumptions', options: { bold: true, color: '425169', breakLine: true } }, { text: m.notes, options: { color: '425169' } }], { x: RX, y: 3.95 + (st.length + 1) * 0.34, w: RW, h: Math.max(0.6, 6.85 - (3.95 + (st.length + 1) * 0.34)), fontFace: 'Arial', fontSize: 9.5, valign: 'top', fit: 'shrink' });
+  const aY = 3.95 + (st.length + 1) * 0.34; const aLimit = notes.length ? bandTop - 0.12 : 6.85;
+  if (m.notes && aLimit - aY > 0.4) sl.addText([{ text: 'Assumptions', options: { bold: true, color: '425169', breakLine: true } }, { text: m.notes, options: { color: '425169' } }], { x: RX, y: aY, w: RW, h: aLimit - aY, fontFace: 'Arial', fontSize: 9.5, valign: 'top', fit: 'shrink' });
+  if (notes.length) {
+    sl.addText('Where the numbers come from', { x: 0.55, y: bandTop, w: 6, h: 0.3, fontFace: 'Arial', fontSize: 12, bold: true, color: '425169' });
+    const cell = x => [{ text: `${x.n}  `, options: { bold: true, color: 'F2B705' } }, { text: `${x.where}: ${x.item} ${x.amount}${x.formula ? ' = ' + x.formula : ''}`, options: { bold: true, color: '0E1A2B', breakLine: true } }, { text: x.note, options: { color: '425169' } }];
+    shownN.forEach((x, i) => sl.addText(cell(x), { x: 0.55 + (i % 2) * 6.2, y: bandTop + 0.34 + Math.floor(i / 2) * 0.44, w: 6.0, h: 0.42, fontFace: 'Arial', fontSize: 9.5, valign: 'top', fit: 'shrink' }));
+    if (moreN) { const i = shownN.length; sl.addText(`+ ${moreN} more on the next slide`, { x: 0.55 + (i % 2) * 6.2, y: bandTop + 0.34 + Math.floor(i / 2) * 0.44, w: 6.0, h: 0.42, fontFace: 'Arial', fontSize: 9.5, color: '5A6880', valign: 'top' }); }
+  }
   sl.addText('EMV multiplies each outcome by its likelihood and adds the results, including upfront costs. Highlighted path: recommended. Struck branches: not chosen.', { x: 0.55, y: 7.0, w: 9.8, h: 0.3, fontFace: 'Arial', fontSize: 9, color: '6B7A90' });
   sl.addText(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), { x: 10.4, y: 7.0, w: 2.45, h: 0.3, fontFace: 'Arial', fontSize: 9, color: '6B7A90', align: 'right' });
-  sl.addNotes('How the answer was calculated:\n' + calcSteps(m, s).map((x, i) => `${i + 1}. ${x.text}`).join('\n') + (m.notes ? `\n\nAssumptions: ${m.notes}` : ''));
+  sl.addNotes('How the answer was calculated:\n' + calcSteps(m, s).map((x, i) => `${i + 1}. ${x.text}`).join('\n') + (notes.length ? '\n\nWhere the numbers come from:\n' + notes.map(x => `${x.n}. ${x.where}: ${x.item} ${x.amount}${x.formula ? ' = ' + x.formula : ''}. ${x.note}`).join('\n') : '') + (m.notes ? `\n\nAssumptions: ${m.notes}` : ''));
+  if (notes.length) {
+    const s2 = pptx.addSlide(); s2.background = { color: 'FFFFFF' };
+    s2.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.333, h: 0.08, fill: { color: 'F2B705' }, line: { color: 'F2B705' } });
+    s2.addText('Where the numbers come from', { x: 0.55, y: 0.3, w: 12.2, h: 0.7, fontFace: 'Arial', fontSize: 26, bold: true, color: '0E1A2B', valign: 'middle' });
+    s2.addText(`${m.title || 'Untitled decision'}. Numbers match the markers on the decision tree.`, { x: 0.55, y: 0.95, w: 12.2, h: 0.35, fontFace: 'Arial', fontSize: 12, color: '5A6880' });
+    const th = ['#', 'Where', 'Item', 'Amount', 'How it was worked out'].map(t => ({ text: t, options: { bold: true, color: '425169', fill: { color: 'EEF2F7' } } }));
+    const rows = [th, ...notes.map(x => [
+      { text: String(x.n), options: { bold: true, align: 'center', color: '0E1A2B' } },
+      { text: x.where, options: { color: '0E1A2B' } },
+      { text: x.item, options: { color: '425169' } },
+      { text: x.amount, options: { bold: true, align: 'right', color: '0E1A2B' } },
+      { text: x.formula ? [{ text: x.note, options: { breakLine: true } }, { text: '= ' + x.formula, options: { color: '5A6880' } }] : x.note, options: { color: '0E1A2B' } }])];
+    s2.addTable(rows, { x: 0.55, y: 1.5, w: 12.2, colW: [0.45, 3.3, 1.25, 1.2, 6.0], fontFace: 'Arial', fontSize: 10.5, border: { type: 'solid', pt: 0.5, color: 'D8DFE8' }, valign: 'top', autoPage: true, autoPageRepeatHeader: true, newSlideStartY: 0.5 });
+  }
   const blob = await pptx.write({ outputType: 'blob' });
   return download(fileName(m.title, 'pptx'), blob);
 }
@@ -1730,6 +1899,8 @@ function summaryText(m, s) {
     L.push('', `Options compared (${cm ? 'expected cost' : 'expected value'}, best case, worst case):`);
     st.forEach(q => L.push(`- ${q.name}: ${fmt(q.ev, c)}, ${fmt(q.best, c)}, ${fmt(q.worst, c)}`));
   }
+  const nn = numberNotes(m, s);
+  if (nn.length) { L.push('', 'Where the numbers come from:'); nn.forEach(x => L.push(`${x.n}. ${x.where}: ${x.item} ${x.amount}${x.formula ? ' = ' + x.formula : ''}. ${x.note}`)); }
   L.push('', 'Method: expected monetary value (EMV). Each outcome is multiplied by its likelihood and the results are added, including upfront costs.');
   if (m.notes) L.push('', `Assumptions: ${m.notes}`);
   return L.join('\n');
@@ -1741,6 +1912,8 @@ function csvText(m, s) {
     ...st.map(o => [o.name, o.ev.toFixed(2), o.best.toFixed(2), o.worst.toFixed(2), (o.pWorst * 100).toFixed(2) + '%', o.upfront.toFixed(2), o.isBest ? 'Yes' : '']), [],
     ['Option', 'Path', 'Likelihood', s.cm ? 'Total cost' : 'Total value', 'Weighted', 'On recommended policy'],
     ...ps.map(p => [label(m, p.opt, s.par), p.route.slice(1).join(' > '), (p.p * 100).toFixed(2) + '%', p.total.toFixed(2), p.pol ? (p.p * p.total).toFixed(2) : '', p.pol ? 'Yes' : 'No'])];
+  const nn = numberNotes(m, s);
+  if (nn.length) rows.push([], ['#', 'Where', 'Item', 'Amount', 'Formula', 'How it was worked out'], ...nn.map(x => [x.n, x.where, x.item, x.amount, x.formula, x.note]));
   return '﻿' + rows.map(r => r.map(q).join(',')).join('\r\n');
 }
 async function reportHTML(m, s) {
@@ -1762,6 +1935,7 @@ async function reportHTML(m, s) {
   ${st.map(o => `<tr><td>${o.isBest ? '<b>' : ''}${esc(o.name)}${o.isBest ? '</b> (recommended)' : ''}</td><td class="r">${fmt(o.ev, c)}</td><td class="r">${fmt(o.best, c)}</td><td class="r">${fmt(o.worst, c)}</td><td class="r">${pct(o.pWorst)}</td></tr>`).join('')}</tbody></table>
   <h2>Decision tree</h2><div class="tree"><svg viewBox="${tr.vb}" xmlns="http://www.w3.org/2000/svg">${tr.inner}</svg></div>
   <p class="muted">Squares are decisions, circles are uncertain outcomes and triangles are final results. The highlighted path is recommended; struck branches are not chosen.</p>
+  ${(() => { const nn = numberNotes(m, s); return nn.length ? `<h2>Where the numbers come from</h2><p class="muted">Numbers match the markers on the tree.</p><table><thead><tr><th>#</th><th>Where</th><th>Item</th><th class="r">Amount</th><th>How it was worked out</th></tr></thead><tbody>${nn.map(x => `<tr><td><b>${x.n}</b></td><td>${esc(x.where)}</td><td>${esc(x.item)}</td><td class="r"><b>${esc(x.amount)}</b></td><td>${esc(x.note)}${x.formula ? `<br><span class="muted">= ${esc(x.formula)}</span>` : ''}</td></tr>`).join('')}</tbody></table>` : ''; })()}
   <h2>How it’s calculated</h2><ol>${steps.map(x => `<li><b>${esc(x.title)}</b>${x.where ? ` <span class="muted">(${esc(x.where)})</span>` : ''}<br>${x.html}<br><b>${esc(x.res)}</b></li>`).join('')}</ol>
   <h2>Every path</h2><table><thead><tr><th>Option</th><th>Path</th><th class="r">Likelihood</th><th class="r">${cm ? 'Total cost' : 'Total value'}</th><th class="r">Weighted</th></tr></thead><tbody>
   ${ps.map(p => `<tr${p.pol ? '' : ' class="muted"'}><td>${esc(label(m, p.opt, s.par))}</td><td>${esc(p.route.slice(1).join(' › '))}${p.pol ? '' : ' (not chosen)'}</td><td class="r">${pct(p.p)}</td><td class="r">${fmt(p.total, c)}</td><td class="r">${p.pol ? fmt(p.p * p.total, c) : '–'}</td></tr>`).join('')}</tbody></table>
@@ -1789,7 +1963,7 @@ async function readShare(enc) {
 }
 
 const EXPORTS = [
-  { sec: 'For a presentation', key: 'pptx', icon: I.slides, name: 'PowerPoint slide', desc: 'One editable slide with the tree, the answer and a comparison table. Speaker notes include the math.' },
+  { sec: 'For a presentation', key: 'pptx', icon: I.slides, name: 'PowerPoint slide', desc: 'An editable slide with the tree, the answer and a comparison. Explained numbers get their own slide, and the speaker notes include the math.' },
   { key: 'slide', icon: I.image, name: 'Slide as an image', desc: 'The same slide as a PNG (1920 × 1080) for Google Slides, Keynote or chat.' },
   { sec: 'The diagram', key: 'png', icon: I.shapes, name: 'Diagram as PNG', desc: 'High-resolution picture of the tree.' },
   { key: 'svg', icon: I.shapes, name: 'Diagram as SVG', desc: 'Vector file that stays sharp at any size.' },
@@ -1828,6 +2002,9 @@ async function openExport() {
   const iss = A.sol.issues;
   $('#expWarn').hidden = !iss.length;
   if (iss.length) $('#expWarn').innerHTML = `${I.alert}<span>${iss.length === 1 ? 'One input is' : iss.length + ' inputs are'} still missing or invalid, so exports will show a provisional answer. First: ${esc(iss[0].msg)}.</span>`;
+  const ux = unexplained(M(), A.sol);
+  $('#expNudge').hidden = !ux.length;
+  if (ux.length) $('#expNudge').innerHTML = `${I.note}<span>${ux.length === 1 ? 'One amount is' : ux.length + ' amounts are'} typed as a calculation, like 5 × 10K × 2, with no explanation. Readers will see only the total. <button class="link-btn" data-act="explain-next">Add explanations</button></span>`;
   d.showModal();
   try { const png = await slidePng(); $('#slidePrev').innerHTML = `<img src="${png}" alt="Slide preview">`; } catch (e) { $('#slidePrev').textContent = 'Preview unavailable'; }
 }
@@ -1935,7 +2112,7 @@ function showHome() {
   document.title = 'EMV Decision Tree'; renderHome(); window.scrollTo(0, 0);
 }
 function openDecision(d) {
-  if (A.cur !== d) { A.cur = d; A.hist = []; A.fut = []; A.pending = false; A.snap = JSON.stringify(d.model); A.tg = null; A.bestSig = ''; A.wi = null; A.zoom = 'fit'; A.focusId = null; }
+  if (A.cur !== d) { A.cur = d; A.noteOpen = new Set(); A.hist = []; A.fut = []; A.pending = false; A.snap = JSON.stringify(d.model); A.tg = null; A.bestSig = ''; A.wi = null; A.zoom = 'fit'; A.focusId = null; }
   document.body.dataset.view = 'editor'; document.title = (d.model.title || 'Untitled decision') + ' · EMV Decision Tree';
   A.sol = solve(d.model); renderBuild(); renderResults(); setSaved(); build.scrollTop = 0; $('#results').scrollTop = 0;
 }
@@ -1964,6 +2141,32 @@ function setMTab(v) {
   window.scrollTo(0, 0);
 }
 
+/* ---------- resizable form panel ---------- */
+const BWKEY = 'emv-decision-tree:panel-width';
+function setBW(px, save) {
+  const ed = $('#editor'); const max = Math.max(360, Math.min(860, innerWidth - 460));
+  const w = Math.round(Math.max(320, Math.min(max, px)));
+  ed.style.setProperty('--bw', w + 'px'); $('#resizer').setAttribute('aria-valuenow', w);
+  if (save) { try { localStorage.setItem(BWKEY, String(w)); } catch (e) {} }
+  requestAnimationFrame(applyZoom);
+}
+(() => {
+  const rz = $('#resizer'); let drag = false;
+  try { const v = +localStorage.getItem(BWKEY); if (v) setBW(v); } catch (e) {}
+  rz.addEventListener('pointerdown', e => { drag = true; rz.setPointerCapture(e.pointerId); rz.classList.add('drag'); document.body.classList.add('resizing'); e.preventDefault(); });
+  rz.addEventListener('pointermove', e => { if (!drag) return; setBW(e.clientX - $('#editor').getBoundingClientRect().left); });
+  const end = e => { if (!drag) return; drag = false; rz.classList.remove('drag'); document.body.classList.remove('resizing'); setBW(e.clientX - $('#editor').getBoundingClientRect().left, true); };
+  rz.addEventListener('pointerup', end); rz.addEventListener('pointercancel', end);
+  rz.addEventListener('dblclick', () => { $('#editor').style.removeProperty('--bw'); try { localStorage.removeItem(BWKEY); } catch (e) {} requestAnimationFrame(() => { rz.setAttribute('aria-valuenow', Math.round($('#build').getBoundingClientRect().width)); applyZoom(); }); });
+  rz.addEventListener('keydown', e => {
+    const cur = $('#build').getBoundingClientRect().width;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setBW(cur - 24, true); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); setBW(cur + 24, true); }
+    if (e.key === 'Home') { e.preventDefault(); setBW(320, true); }
+    if (e.key === 'End') { e.preventDefault(); setBW(9999, true); }
+  });
+})();
+
 /* ---------- global click handling ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (!t) return;
@@ -1991,7 +2194,10 @@ document.addEventListener('click', e => {
     case 'add-kid': addKid(id); break;
     case 'menu': nodeMenu(t, id); break;
     case 'balance': balance(id); break;
-    case 'rm-cost': structural(() => { const n = M().nodes[id]; n.cost = ''; n.costOn = false; }); break;
+    case 'rm-cost': structural(() => { const n = M().nodes[id]; n.cost = ''; n.cNote = ''; n.costOn = false; }); A.noteOpen.delete(id + ':cNote'); break;
+    case 'add-note': A.noteOpen.add(id + ':' + t.dataset.k); renderBuild(); focusField(id, t.dataset.k); break;
+    case 'rm-note': A.noteOpen.delete(id + ':' + t.dataset.k); structural(() => { M().nodes[id][t.dataset.k] = ''; }); break;
+    case 'explain-next': { const u = unexplained(M(), A.sol)[0]; if (!u) break; $('#dlgExport').open && $('#dlgExport').close(); A.noteOpen.add(u.id + ':' + u.k); renderBuild(); if (innerWidth <= 900) setMTab('build'); focusField(u.id, u.k, true); break; }
     case 'goto': reveal(id); if (t.dataset.f) setTimeout(() => focusField(id, t.dataset.f), 350); break;
     case 'dtab': A.dtab = t.dataset.v; renderDetails(); break;
     case 'mtab': setMTab(t.dataset.v); break;
