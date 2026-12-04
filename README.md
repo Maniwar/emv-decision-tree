@@ -4,6 +4,10 @@ A decision tree tool for project managers and anyone else who has to justify a p
 
 **Use it:** https://maniwar.github.io/emv-decision-tree/
 
+**New here? Watch the 2-minute tutorial.** It builds a small decision from scratch, then shows the answer, the what-if check and the exports.
+
+[![Watch the 2-minute tutorial](media/tutorial-poster.png)](https://maniwar.github.io/emv-decision-tree/media/emv-decision-tree-tutorial.mp4)
+
 ![The editor, with the live answer and the decision tree](screenshots/editor.png)
 
 ## What it does
