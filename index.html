@@ -1,0 +1,2018 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMV Decision Tree</title>
+<meta name="description" content="Build a decision tree in plain language, see the expected monetary value (EMV) of every option, and export the answer for slides, reports and spreadsheets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E1A2B'/%3E%3Cpath d='M11 16C16 16 15 9 21 9M11 16C16 16 15 23 21 23' stroke='%23F2B705' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Crect x='6' y='13' width='6' height='6' rx='1.5' fill='%23fff'/%3E%3Ccircle cx='23' cy='9' r='3' fill='%23fff'/%3E%3Cpath d='M21 23l5-3.2v6.4z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F1F4F8; --surface:#FFFFFF; --surface-2:#F7F9FC; --surface-3:#ECF0F5;
+  --ink:#0E1A2B; --ink-2:#425169; --ink-3:#6B7A90; --line:#D8DFE8; --line-2:#E6EBF1; --line-strong:#B9C4D2;
+  --accent:#2C59E0; --accent-hover:#1E46C4; --accent-soft:#E9EFFD; --on-accent:#FFFFFF;
+  --gold:#F2B705; --gold-soft:#FFF2C2; --gold-ink:#5A4200;
+  --good:#0A7F55; --good-soft:#E2F4EB; --warn:#A24B05; --warn-soft:#FDF0DF; --bad:#BF2E28; --bad-soft:#FBE8E7;
+  --hero-bg:#0E1A2B; --hero-ink:#F4F7FB; --hero-ink-2:#A3B1C6; --hero-line:#24334B;
+  --stage-bg:#FAFBFD; --stage-dot:#D3DBE6;
+  --focus:0 0 0 3px rgba(44,89,224,.32);
+  --shadow-pop:0 18px 40px -12px rgba(14,26,43,.30),0 4px 10px rgba(14,26,43,.08);
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --font-c:"IBM Plex Sans Condensed","IBM Plex Sans","Arial Narrow",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A0F19; --surface:#111927; --surface-2:#162032; --surface-3:#1B263B;
+    --ink:#E8EDF5; --ink-2:#AAB6C8; --ink-3:#7B889D; --line:#263249; --line-2:#1D283C; --line-strong:#3A4863;
+    --accent:#7090FF; --accent-hover:#8AA3FF; --accent-soft:#1C2848; --on-accent:#0A0F19;
+    --gold:#FFC83D; --gold-soft:#3A2F0E; --gold-ink:#FFE08A;
+    --good:#3CC48E; --good-soft:#10301F; --warn:#F2A24C; --warn-soft:#33240F; --bad:#FF6B63; --bad-soft:#3A1715;
+    --hero-bg:#16213A; --hero-ink:#F4F7FB; --hero-ink-2:#A3B1C6; --hero-line:#2A3957;
+    --stage-bg:#0E1522; --stage-dot:#222E46;
+    --focus:0 0 0 3px rgba(112,144,255,.4);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A0F19; --surface:#111927; --surface-2:#162032; --surface-3:#1B263B;
+  --ink:#E8EDF5; --ink-2:#AAB6C8; --ink-3:#7B889D; --line:#263249; --line-2:#1D283C; --line-strong:#3A4863;
+  --accent:#7090FF; --accent-hover:#8AA3FF; --accent-soft:#1C2848; --on-accent:#0A0F19;
+  --gold:#FFC83D; --gold-soft:#3A2F0E; --gold-ink:#FFE08A;
+  --good:#3CC48E; --good-soft:#10301F; --warn:#F2A24C; --warn-soft:#33240F; --bad:#FF6B63; --bad-soft:#3A1715;
+  --hero-bg:#16213A; --hero-ink:#F4F7FB; --hero-ink-2:#A3B1C6; --hero-line:#2A3957;
+  --stage-bg:#0E1522; --stage-dot:#222E46;
+  --focus:0 0 0 3px rgba(112,144,255,.4);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:.85}
+:focus-visible{outline:none;box-shadow:var(--focus)}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-weight:500;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{background:var(--surface-2);border-color:var(--line-strong)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--surface-3)}
+.icon-btn{width:32px;height:32px;display:inline-grid;place-items:center;border-radius:8px;border:0;background:transparent;color:var(--ink-2);flex:none}
+.icon-btn:hover{background:var(--surface-3);color:var(--ink)}
+.icon-btn:disabled{opacity:.3;cursor:default;background:transparent}
+.icon-btn.sm{width:26px;height:26px}
+.icon-btn.sm svg.i{width:15px;height:15px}
+.link-btn{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--accent);font-weight:500;padding:4px 6px;border-radius:6px;font-size:13px}
+.link-btn:hover{background:var(--accent-soft)}
+.link-btn svg.i{width:15px;height:15px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;height:60px;padding:0 16px 0 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-.01em;color:var(--ink);border:0;background:none;padding:6px 8px;border-radius:9px}
+.brand:hover{background:var(--surface-3)}
+.brand svg{width:28px;height:28px;flex:none}
+.crumb{display:flex;align-items:center;gap:8px;min-width:0}
+.crumb-sep{color:var(--line-strong);font-size:18px}
+.top-title{font-weight:500;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:38vw;color:var(--ink-2)}
+.saved{font-size:12.5px;color:var(--ink-3);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.saved svg.i{width:14px;height:14px}
+.spacer{flex:1}
+.tb-group{display:flex;align-items:center;gap:6px}
+body[data-view="home"] .ed-only{display:none!important}
+body[data-view="editor"] .home-only{display:none!important}
+
+/* home */
+#home{display:none}
+body[data-view="home"] #home{display:block}
+.wrap{max-width:1200px;margin:0 auto;padding:36px 24px 80px}
+.home-h{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.home-h h1{font-size:30px;margin:0;letter-spacing:-.025em;font-weight:600;line-height:1.15}
+.home-h p{margin:8px 0 0;color:var(--ink-2);max-width:62ch;font-size:15px}
+.search{display:flex;align-items:center;gap:8px;height:40px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:0 12px;width:280px;max-width:100%;color:var(--ink-3)}
+.search:focus-within{border-color:var(--accent);box-shadow:var(--focus)}
+.search input{border:0;background:transparent;outline:none;width:100%;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.dcard{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:border-color .15s,transform .2s}
+.dcard:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.dcard:focus-visible{box-shadow:var(--focus)}
+.thumb{height:150px;background-color:var(--stage-bg);background-image:radial-gradient(var(--stage-dot) 1px,transparent 1.3px);background-size:14px 14px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line-2);padding:14px 16px}
+.thumb svg{width:100%;height:100%;display:block}
+.dcard-b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.dcard-t{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.dcard-t span{font-weight:600;font-size:15px;line-height:1.3;padding-top:5px}
+.dcard-rec{font-size:13px;color:var(--ink-2);display:flex;gap:8px;align-items:center;min-width:0}
+.dcard-rec span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot-gold{width:9px;height:9px;border-radius:50%;background:var(--gold);flex:none}
+.dot-warn{width:9px;height:9px;border-radius:50%;background:var(--warn);flex:none}
+.dcard-m{font-size:12.5px;color:var(--ink-3)}
+.newcard{border:1.5px dashed var(--line-strong);border-radius:16px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;min-height:262px;color:var(--ink-2);font-weight:600;background:transparent;font-size:15px}
+.newcard svg.i{width:28px;height:28px}
+.newcard:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.section-h{font-size:16px;font-weight:600;margin:40px 0 4px}
+.section-p{color:var(--ink-3);margin:0 0 14px;font-size:13.5px}
+.home-foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.warn-note{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;margin:0 0 18px;font-size:13.5px}
+.empty-note{grid-column:1/-1;color:var(--ink-3);padding:12px 2px}
+.intro{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr);gap:40px;align-items:center;margin:10px 0 18px}
+.intro h1{font-size:42px;line-height:1.08;letter-spacing:-.035em;margin:0 0 16px;font-weight:600;max-width:15ch}
+.intro p{font-size:16px;color:var(--ink-2);margin:0 0 22px;max-width:50ch;line-height:1.55}
+.intro-steps{list-style:none;counter-reset:s;padding:0;margin:0 0 26px;display:flex;flex-direction:column;gap:12px}
+.intro-steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;color:var(--ink-2);font-size:14.5px}
+.intro-steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-size:12.5px;font-weight:600;flex:none;margin-top:-1px}
+.intro-steps b{color:var(--ink);font-weight:600}
+.intro-cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn.lg{height:44px;padding:0 18px;font-size:15px;border-radius:11px}
+.intro-art{background-color:var(--stage-bg);background-image:radial-gradient(var(--stage-dot) 1px,transparent 1.3px);background-size:18px 18px;border:1px solid var(--line);border-radius:22px;padding:18px 10px 10px}
+.intro-art svg{display:block;width:100%;height:auto}
+@media (max-width:900px){.intro{grid-template-columns:1fr;gap:24px}.intro h1{font-size:32px}}
+
+/* templates */
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tpl{border:1px solid var(--line);border-radius:14px;background:var(--surface);text-align:left;padding:0;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .2s}
+.tpl:hover{border-color:var(--accent);transform:translateY(-2px)}
+.tpl .thumb{height:112px;padding:10px 12px}
+.tpl-b{padding:10px 12px 12px}
+.tpl-b b{display:block;font-size:14px;font-weight:600}
+.tpl-b small{color:var(--ink-3);font-size:12.5px;line-height:1.4;display:block;margin-top:3px}
+.blank-thumb{display:flex;align-items:center;justify-content:center;color:var(--ink-3)}
+.blank-thumb svg.i{width:30px;height:30px}
+
+/* editor layout */
+#editor{display:none}
+body[data-view="editor"] #editor{display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);height:calc(100vh - 60px)}
+.build{overflow:auto;border-right:1px solid var(--line);background:var(--surface);padding:24px 22px 120px;scroll-behavior:smooth}
+.results{overflow:auto;padding:22px 26px 80px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.mtabs{display:none}
+
+/* form */
+.step{margin-bottom:30px}
+.step-h{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.step-n{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);display:inline-grid;place-items:center;font-size:12.5px;font-weight:600;flex:none}
+.step-h h2{font-size:16px;margin:0;font-weight:600;letter-spacing:-.01em}
+.step-help{color:var(--ink-3);font-size:13px;margin:-4px 0 14px 34px}
+.title-in{display:block;width:100%;font-size:18px;font-weight:600;line-height:1.35;padding:10px 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface);letter-spacing:-.01em;resize:none;overflow:hidden;font-family:inherit}
+.title-in:focus{border-color:var(--accent);box-shadow:var(--focus);outline:none}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.choice button{text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);display:flex;gap:10px;align-items:flex-start;transition:border-color .15s,background .15s}
+.choice button:hover{border-color:var(--line-strong)}
+.choice button[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.choice b{display:block;font-weight:600;font-size:13.5px}
+.choice small{color:var(--ink-3);font-size:12px;line-height:1.35;display:block;margin-top:2px}
+.radio-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line-strong);flex:none;margin-top:2px;transition:border .15s}
+[aria-checked="true"] .radio-dot{border:5px solid var(--accent)}
+.opt{border:1px solid var(--line);border-radius:13px;background:var(--surface);margin-bottom:12px;position:relative;transition:border-color .25s,box-shadow .25s}
+.opt.is-best{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.opt-head{display:flex;align-items:center;gap:6px;padding:9px 8px 4px 12px}
+.sw{width:11px;height:11px;border-radius:3px;background:var(--c);flex:none}
+.opt-name{flex:1;min-width:0;border:0;background:transparent;font-weight:600;font-size:15px;padding:6px 7px;border-radius:7px;letter-spacing:-.005em}
+.opt-name:hover{background:var(--surface-2)}
+.opt-name:focus{outline:none;background:var(--surface-2);box-shadow:var(--focus)}
+.opt-body{padding:2px 12px 12px}
+.frow{display:grid;grid-template-columns:128px minmax(0,1fr);gap:10px;align-items:center;margin:7px 0}
+.frow>label,.frow>span.lbl{font-size:13px;color:var(--ink-2)}
+.frow.stack{grid-template-columns:1fr;gap:6px}
+.seg{display:flex;background:var(--surface-3);border-radius:9px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:transparent;padding:6px 8px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--ink-2);white-space:nowrap;transition:background .15s,color .15s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(14,26,43,.14),0 0 0 1px var(--line)}
+.num{position:relative;display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);height:36px;transition:border-color .15s,margin .15s}
+.num:hover{border-color:var(--line-strong)}
+.num:focus-within{border-color:var(--accent);box-shadow:var(--focus)}
+.num input{border:0;background:transparent;width:100%;min-width:0;height:100%;padding:0 10px 0 4px;outline:none;text-align:right;font-variant-numeric:tabular-nums}
+.num .ad{color:var(--ink-3);font-size:13px;padding-left:10px}
+.num .ad:empty{display:none}
+.num .ad.r{padding:0 10px 0 0}
+.num.pct input{padding:0 2px 0 8px}
+.num.err{border-color:var(--bad)}
+.num .hint{position:absolute;right:2px;top:100%;margin-top:2px;font-size:11.5px;color:var(--ink-3);white-space:nowrap;pointer-events:none}
+.num.err .hint{color:var(--bad)}
+.num.has-hint{margin-bottom:15px}
+.ocs{margin-top:8px;border:1px solid var(--line-2);border-radius:11px;background:var(--surface-2);padding:8px 8px 6px}
+.q-in{width:100%;border:1px solid transparent;background:transparent;font-size:13px;color:var(--ink);padding:6px 8px;border-radius:7px;margin-bottom:4px;font-weight:500}
+.q-in:hover{border-color:var(--line)}
+.q-in:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:var(--focus)}
+.oc-h,.oc-row{display:grid;grid-template-columns:minmax(0,1fr) 76px 112px 26px;gap:6px;align-items:center}
+.oc-h{font-size:11.5px;color:var(--ink-3);padding:0 2px 3px 8px}
+.oc-h .r{text-align:right;padding-right:8px}
+.oc{padding:3px 0}
+.oc-name{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 10px;min-width:0;width:100%}
+.oc-name:hover{border-color:var(--line-strong)}
+.oc-name:focus{outline:none;border-color:var(--accent);box-shadow:var(--focus)}
+.oc-ev{font-size:12px;color:var(--ink-2);text-align:right;padding-right:4px;line-height:1.25}
+.oc-ev b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+.oc-extra{display:grid;grid-template-columns:minmax(0,1fr) 112px 26px;gap:6px;align-items:center;margin:6px 0 2px 12px;font-size:12.5px;color:var(--ink-2)}
+.oc-extra .lbl{text-align:right}
+.oc-sub{margin:8px 0 6px 10px;padding-left:12px;border-left:2px solid var(--line)}
+.oc-then{font-size:12px;color:var(--ink-3);margin:0 0 4px 2px}
+.oc-sub .ocs{background:var(--surface)}
+.oc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;flex-wrap:wrap}
+.sum{font-size:12.5px;display:inline-flex;align-items:center;gap:6px;color:var(--ink-3)}
+.sum.ok{color:var(--good)}
+.sum.bad{color:var(--warn)}
+.sum svg.i{width:15px;height:15px}
+.subdec{margin-top:6px;padding:8px;border:1px solid var(--line-2);border-radius:11px;background:var(--surface-2)}
+.subdec .opt{margin-bottom:8px}
+.opt-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px 9px 14px;border-top:1px solid var(--line-2);font-size:13px;color:var(--ink-2);background:var(--surface-2);border-radius:0 0 12px 12px;min-height:42px}
+.opt-foot b{color:var(--ink);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px 3px 7px;border-radius:999px;white-space:nowrap}
+.badge svg.i{width:14px;height:14px;stroke-width:2.2}
+.badge.rec{background:var(--gold-soft);color:var(--gold-ink)}
+.badge.muted{background:transparent;color:var(--ink-3);font-weight:500;padding:3px 0}
+.add-btn{display:flex;align-items:center;justify-content:center;gap:7px;border:1.5px dashed var(--line-strong);background:transparent;border-radius:11px;padding:11px 12px;color:var(--ink-2);width:100%;font-weight:500;transition:border-color .15s,color .15s,background .15s}
+.add-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.add-btn.sm{padding:8px 10px;font-size:13px}
+.notes{width:100%;min-height:96px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;resize:vertical;background:var(--surface);line-height:1.5}
+.notes:focus{outline:none;border-color:var(--accent);box-shadow:var(--focus)}
+.select{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 10px;max-width:100%}
+.select:focus{outline:none;border-color:var(--accent);box-shadow:var(--focus)}
+.flash{animation:flash 1.3s ease}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(242,183,5,0)}18%{box-shadow:0 0 0 5px rgba(242,183,5,.55)}100%{box-shadow:0 0 0 0 rgba(242,183,5,0)}}
+.linked{box-shadow:0 0 0 2px var(--accent)!important}
+
+/* hero */
+.hero{background:var(--hero-bg);color:var(--hero-ink);border-radius:20px;padding:24px 26px 24px 28px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:30px;align-items:center}
+.hero-k{display:flex;align-items:center;gap:8px;color:var(--hero-ink-2);font-size:13px;font-weight:500}
+.hero-k svg.i{width:17px;height:17px;color:var(--gold)}
+.hero h2{font-size:27px;line-height:1.25;margin:10px 0 10px;font-weight:600;letter-spacing:-.02em}
+.mark{background:linear-gradient(transparent 10%,var(--gold) 10%,var(--gold) 92%,transparent 92%);color:#271C00;padding:0 7px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hero p{margin:0;color:var(--hero-ink-2);font-size:14.5px;max-width:54ch}
+.hero p b{color:var(--hero-ink);font-weight:600}
+.hero-stats{display:flex;gap:26px;margin-top:18px;flex-wrap:wrap}
+.stat small{display:block;color:var(--hero-ink-2);font-size:12px;margin-bottom:2px}
+.stat b{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.hero-issues{margin-top:16px;background:rgba(255,178,62,.12);border:1px solid rgba(255,178,62,.35);color:#FFD9A0;border-radius:11px;padding:10px 12px;font-size:13px;display:flex;gap:9px;align-items:flex-start}
+.hero-issues svg.i{width:17px;height:17px;flex:none;margin-top:1px}
+.hero-issues button{color:#FFE7C2;text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0;text-align:left}
+.bars{display:flex;flex-direction:column;gap:14px}
+.bars-h{font-size:12.5px;color:var(--hero-ink-2);margin-bottom:-2px}
+.bar-row{display:flex;flex-direction:column;gap:6px;cursor:default}
+.bar-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px}
+.bar-name{display:flex;align-items:center;gap:8px;min-width:0}
+.bar-name .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row.best .bar-name .t{font-weight:600}
+.bchip{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#271C00;background:var(--gold);border-radius:999px;padding:1px 7px 1px 5px;flex:none}
+.bchip svg.i{width:12px;height:12px;stroke-width:2.6}
+.bar-val{font-weight:600;white-space:nowrap}
+.bar-track{position:relative;height:10px;background:var(--hero-line);border-radius:5px}
+.bar-fill{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--c);transition:left .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1)}
+.bar-zero{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:var(--hero-ink-2);opacity:.6}
+.bar-range{font-size:11.5px;color:var(--hero-ink-2)}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;min-width:0}
+.card-h{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+.card-h h3{margin:0;font-size:15px;font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{display:block}
+.zoom{display:flex;align-items:center;gap:1px;border:1px solid var(--line);border-radius:9px;padding:2px;background:var(--surface)}
+.zoom .icon-btn{width:28px;height:28px}
+.zoom .icon-btn svg.i{width:16px;height:16px}
+.zoom button.zl{font-size:12px;color:var(--ink-2);min-width:46px;text-align:center;border:0;background:none;border-radius:6px;height:28px}
+.zoom button.zl:hover{background:var(--surface-3)}
+.stage{position:relative;background-color:var(--stage-bg);background-image:radial-gradient(var(--stage-dot) 1px,transparent 1.3px);background-size:18px 18px;border-radius:0 0 18px 18px;overflow:auto;min-height:320px;max-height:72vh;cursor:grab}
+.stage.dragging{cursor:grabbing;user-select:none}
+.stage svg{display:block;margin:0 auto}
+.tn{transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s;cursor:pointer;outline:none}
+.tn .glyph{transition:transform .2s;transform-box:fill-box;transform-origin:center}
+.tn:hover .glyph,.tn:focus-visible .glyph{transform:scale(1.14)}
+.tn .ring{opacity:0;transition:opacity .2s}
+.tn.is-focus .ring,.tn:focus-visible .ring{opacity:1}
+.tn.dim{opacity:.36}
+.L-hl,.L-edges,.L-title{pointer-events:none}
+path.edge{fill:none;stroke-linecap:round;transition:d .55s cubic-bezier(.2,.8,.2,1),opacity .35s,stroke .35s}
+path.edge.dim{opacity:.36}
+path.hl{fill:none;stroke-linecap:round;stroke-linejoin:round;transition:d .55s cubic-bezier(.2,.8,.2,1)}
+path.hl.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .8s cubic-bezier(.3,.6,.3,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+.scrim{display:none}
+body.tree-max .scrim{display:block;position:fixed;inset:0;background:rgba(8,13,22,.55);z-index:44;backdrop-filter:blur(2px)}
+body.tree-max #treeCard{position:fixed;inset:14px;z-index:45;display:flex;flex-direction:column;box-shadow:var(--shadow-pop)}
+body.tree-max #treeCard .stage{flex:1;max-height:none;display:flex;align-items:center}
+body.tree-max #treeCard .stage svg{flex:none}
+/* details */
+.tabs{display:flex;gap:2px;padding:6px 12px 0;border-bottom:1px solid var(--line-2);overflow-x:auto}
+.tab{border:0;background:none;padding:11px 12px 10px;font-weight:500;color:var(--ink-3);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;border-radius:6px 6px 0 0}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.tab-p{padding:16px 18px 18px}
+.tab-intro{color:var(--ink-2);font-size:13.5px;margin:0 0 12px;max-width:72ch}
+.tab-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.calc{list-style:none;margin:0;padding:0;counter-reset:c}
+.calc li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line-2);counter-increment:c}
+.calc li::before{content:counter(c);width:22px;height:22px;border-radius:50%;background:var(--surface-3);color:var(--ink-2);display:grid;place-items:center;font-size:12px;font-weight:600}
+.calc .t{font-weight:600;margin-bottom:3px}
+.calc .f{font-size:13px;color:var(--ink-2);line-height:1.6}
+.calc .f b{color:var(--ink);font-weight:600}
+.calc .res{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--ink);background:var(--surface-3);border-radius:6px;padding:2px 8px}
+.calc li.final .res{background:var(--gold-soft);color:var(--gold-ink)}
+.tbl-wrap{overflow-x:auto}
+table.paths{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+table.paths th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.paths td{padding:8px 10px;border-bottom:1px solid var(--line-2);vertical-align:top}
+table.paths .r{text-align:right;white-space:nowrap}
+table.paths tr.grp td{background:var(--surface-2);font-weight:600;border-bottom-color:var(--line)}
+table.paths tr.off td{color:var(--ink-3)}
+table.paths td .route{color:var(--ink-3)}
+table.paths td .route b{color:var(--ink);font-weight:500}
+.tag-off{font-size:11px;color:var(--ink-3);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:6px;white-space:nowrap}
+.wi-top{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.wi-top label{font-size:13px;color:var(--ink-2)}
+.wi-top .select{flex:1;min-width:220px}
+.check{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2);cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--accent)}
+.wi-chart{width:100%;height:auto;display:block;overflow:visible}
+.wi-head{font-size:15px;font-weight:600;margin:14px 0 6px;line-height:1.4}
+.wi-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.wi-list li{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--ink-2)}
+.wi-list .rng{min-width:120px;font-weight:600;color:var(--ink)}
+.empty{color:var(--ink-3);font-size:13.5px;padding:8px 0}
+
+/* dialogs, menu, toast, tip */
+dialog{border:0;border-radius:20px;padding:0;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-pop);width:min(960px,calc(100vw - 28px));max-height:calc(100vh - 40px)}
+dialog::backdrop{background:rgba(8,13,22,.55);backdrop-filter:blur(3px)}
+dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}}
+.dlg-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px 16px 22px;border-bottom:1px solid var(--line-2)}
+.dlg-h h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.dlg-h p{margin:3px 0 0;color:var(--ink-3);font-size:13px}
+.dlg-b{padding:20px 22px 22px;overflow:auto;max-height:calc(100vh - 150px)}
+.exp-wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+.slide-prev{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;aspect-ratio:16/9;display:grid;place-items:center;color:#6B7A90;font-size:13px}
+.slide-prev img{width:100%;height:100%;display:block}
+.prev-cap{font-size:12.5px;color:var(--ink-3);margin:8px 2px 0}
+.exp-list{display:flex;flex-direction:column;gap:7px}
+.exp-sec{font-size:12.5px;color:var(--ink-3);margin:8px 2px 0;font-weight:500}
+.exp-sec:first-child{margin-top:0}
+.exp{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 12px;transition:border-color .15s,background .15s}
+.exp:hover{border-color:var(--accent);background:var(--accent-soft)}
+.exp .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--surface-3);color:var(--ink);flex:none}
+.exp b{display:block;font-size:13.5px;font-weight:600}
+.exp small{display:block;color:var(--ink-3);font-size:12px;line-height:1.35}
+.exp.busy{opacity:.6;pointer-events:none}
+.menu{position:fixed;z-index:70;min-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow-pop);padding:6px;display:none}
+.menu.on{display:block;animation:pop .14s ease-out}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font-size:13.5px;color:var(--ink)}
+.menu button svg.i{width:16px;height:16px;color:var(--ink-2)}
+.menu button:hover,.menu button:focus{background:var(--surface-3);outline:none}
+.menu button.danger,.menu button.danger svg.i{color:var(--bad)}
+.menu hr{border:0;border-top:1px solid var(--line-2);margin:6px 4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--ink);color:var(--surface);padding:10px 10px 10px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow-pop);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90;font-size:13.5px;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;padding:4px 10px;font-weight:500;opacity:.9}
+.tip{position:fixed;z-index:95;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.45;border-radius:9px;padding:8px 11px;box-shadow:var(--shadow-pop);max-width:280px;opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.tip b{font-weight:600}
+
+@media (max-width:1180px){
+  body[data-view="editor"] #editor{grid-template-columns:minmax(340px,400px) minmax(0,1fr)}
+  .hero{grid-template-columns:1fr;gap:22px}
+}
+@media (max-width:900px){
+  body[data-view="editor"] #editor{display:block;height:auto}
+  .build,.results{overflow:visible;border:0;height:auto}
+  .build{padding:18px 16px 60px}
+  .results{padding:16px 16px 60px}
+  .mtabs{display:flex;position:sticky;top:60px;z-index:25;background:var(--surface);border-bottom:1px solid var(--line);padding:8px 16px;gap:6px}
+  .mtabs button{flex:1;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-weight:500}
+  .mtabs button[aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+  #editor[data-tab="build"] .results{display:none}
+  #editor[data-tab="results"] .build{display:none}
+  .hide-sm{display:none!important}
+  .top-title{max-width:34vw}
+  .exp-wrap{grid-template-columns:1fr}
+  .stage{max-height:none}
+  .hero h2{font-size:23px}
+  .wrap{padding:24px 16px 60px}
+}
+@media (max-width:520px){
+  .brand span{display:none}
+  .crumb{display:none!important}
+  .frow{grid-template-columns:1fr;gap:5px}
+  .oc-h,.oc-row{grid-template-columns:minmax(0,1fr) 66px 96px 26px}
+  .choice{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body data-view="home">
+<header class="topbar">
+  <button class="brand" data-act="go-home" aria-label="EMV Decision Tree, all decisions">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E1A2B"/><path d="M11 16C16 16 15 9 21 9M11 16C16 16 15 23 21 23" stroke="#F2B705" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="6" y="13" width="6" height="6" rx="1.5" fill="#fff"/><circle cx="23" cy="9" r="3" fill="#fff"/><path d="M21 23l5-3.2v6.4z" fill="#fff"/></svg>
+    <span>EMV Decision Tree</span>
+  </button>
+  <div class="crumb ed-only"><span class="crumb-sep" aria-hidden="true">/</span><span class="top-title" id="topTitle"></span></div>
+  <span class="saved ed-only hide-sm" id="saved" aria-live="polite"></span>
+  <div class="spacer"></div>
+  <div class="tb-group home-only">
+    <button class="btn ghost hide-sm" data-act="import"><svg class="i" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Import</button>
+    <button class="btn primary" data-act="new"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New decision</button>
+  </div>
+  <div class="tb-group ed-only">
+    <button class="icon-btn" id="btnUndo" data-act="undo" aria-label="Undo" title="Undo (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button class="icon-btn" id="btnRedo" data-act="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    <button class="icon-btn" data-act="dec-menu" aria-label="More actions" aria-haspopup="menu"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></button>
+    <button class="btn primary" data-act="export"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" aria-label="Your decisions"></section>
+  <section id="editor" data-tab="build" aria-label="Decision editor">
+    <div class="mtabs" role="tablist">
+      <button role="tab" data-act="mtab" data-v="build" aria-selected="true">Build</button>
+      <button role="tab" data-act="mtab" data-v="results" aria-selected="false">Answer and tree</button>
+    </div>
+    <div class="build" id="build"></div>
+    <div class="results" id="results">
+      <section class="hero" id="hero" aria-live="polite"></section>
+      <section class="card" id="treeCard">
+        <div class="card-h">
+          <h3>Decision tree</h3>
+          <div class="legend hide-sm" id="legend"></div>
+          <div class="spacer"></div>
+          <div class="zoom" role="group" aria-label="Zoom">
+            <button class="icon-btn" data-act="zoom-out" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M8.5 11h5"/></svg></button>
+            <button class="zl" data-act="zoom-fit" id="zoomLbl" title="Fit to width">100%</button>
+            <button class="icon-btn" data-act="zoom-in" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M8.5 11h5M11 8.5v5"/></svg></button>
+          </div>
+          <button class="icon-btn" data-act="tree-max" id="btnMax" aria-label="Expand the diagram" title="Expand (Esc to close)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <button class="icon-btn" data-act="quick-png" aria-label="Download diagram as PNG" title="Download diagram (PNG)"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+        </div>
+        <div class="stage" id="stage"><svg id="tree" role="img" aria-label="Decision tree diagram"></svg></div>
+      </section>
+      <section class="card" id="detCard">
+        <div class="tabs" role="tablist" aria-label="Analysis details">
+          <button class="tab" role="tab" data-act="dtab" data-v="calc" aria-selected="true">How it’s calculated</button>
+          <button class="tab" role="tab" data-act="dtab" data-v="paths" aria-selected="false">Every path</button>
+          <button class="tab" role="tab" data-act="dtab" data-v="whatif" aria-selected="false">What if the odds change?</button>
+        </div>
+        <div class="tab-p" id="detBody"></div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlgNew" aria-labelledby="dlgNewT">
+  <div class="dlg-h"><div><h2 id="dlgNewT">Start a new decision</h2><p>Start blank, or open an example and change it to fit your situation.</p></div><button class="icon-btn" data-act="close-dlg" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dlg-b"><div class="tpl-grid" id="tplGrid"></div></div>
+</dialog>
+
+<dialog id="dlgExport" aria-labelledby="dlgExpT">
+  <div class="dlg-h"><div><h2 id="dlgExpT">Export</h2><p>Use this decision in a deck, a report, a spreadsheet or a message.</p></div><button class="icon-btn" data-act="close-dlg" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dlg-b">
+    <div class="exp-wrap">
+      <div><div class="slide-prev" id="slidePrev">Preparing preview…</div><p class="prev-cap">Slide preview. The PowerPoint and image exports look like this.</p></div>
+      <div class="exp-list" id="expList"></div>
+    </div>
+  </div>
+</dialog>
+
+<div class="scrim" data-act="tree-max"></div>
+<div class="menu" id="menu" role="menu"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tip" id="tip" role="tooltip"></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- small helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const F = { s: "'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif", c: "'IBM Plex Sans Condensed', 'IBM Plex Sans', 'Arial Narrow', Arial, sans-serif" };
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap';
+const PPTX_URL = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
+
+const ic = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I = {
+  plus: ic('<path d="M12 5v14M5 12h14"/>'),
+  more: ic('<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>'),
+  trash: ic('<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>'),
+  copy: ic('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
+  up: ic('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+  down: ic('<path d="M12 5v14M6 13l6 6 6-6"/>'),
+  check: ic('<path d="M5 12.5l4.5 4.5L19 7"/>'),
+  checkC: ic('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>'),
+  alert: ic('<path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.3v.2"/>'),
+  x: ic('<path d="M6 6l12 12M18 6 6 18"/>'),
+  image: ic('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/>'),
+  slides: ic('<rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M12 16.5V20M8 20.5h8M7 12l3-3 2.5 2.5L17 7"/>'),
+  table: ic('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9.5 4v16"/>'),
+  print: ic('<path d="M7 8V3.5h10V8"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v6.5H7z"/>'),
+  link: ic('<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>'),
+  file: ic('<path d="M14 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V9z"/><path d="M14 3v6h6"/>'),
+  text: ic('<path d="M4 6h16M4 11h16M4 16h10"/>'),
+  shapes: ic('<circle cx="7.5" cy="7.5" r="3.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><path d="M12 20.5 16.5 13l4.5 7.5z"/><path d="M3.5 20.5h6"/>'),
+  open: ic('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>'),
+  download: ic('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+  upload: ic('<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>'),
+  cost: ic('<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.7.8-2.7 2s1 1.7 2.7 2.1c1.8.4 2.9 1 2.9 2.3 0 1.2-1.2 2-2.9 2-1.4 0-2.5-.6-3-1.6M12 6v1.8M12 16.3V18"/>'),
+  branch: ic('<rect x="3" y="9.5" width="5" height="5" rx="1"/><path d="M8 12h3c2 0 2-5 4-5h1M11 12c2 0 2 5 4 5h1"/><circle cx="18.5" cy="7" r="2"/><circle cx="18.5" cy="17" r="2"/>'),
+  chance: ic('<circle cx="6" cy="12" r="3"/><path d="M9 12h2c2 0 2-5 4-5h2M11 12c2 0 2 5 4 5h2"/><path d="M19 4.5 21.5 7 19 9.5M19 14.5l2.5 2.5-2.5 2.5"/>'),
+  flag: ic('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+  search: ic('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'),
+  edit: ic('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
+  folder: ic('<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/>'),
+  sparkle: ic('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>'),
+};
+
+/* ---------- numbers ---------- */
+function num(raw) {
+  if (raw == null) return { ok: true, empty: true, v: 0 };
+  let s = String(raw).trim();
+  if (!s) return { ok: true, empty: true, v: 0 };
+  s = s.replace(/[$€£¥₹,\s]/g, '').replace(/[−–]/g, '-').replace(/×/g, '*');
+  if (!s) return { ok: true, empty: true, v: 0 };
+  let i = 0;
+  const suffix = v => {
+    const m = /^(mm|bn|k|m|b|%)/i.exec(s.slice(i));
+    if (!m) return v;
+    i += m[1].length;
+    return v * ({ k: 1e3, m: 1e6, mm: 1e6, b: 1e9, bn: 1e9, '%': 0.01 }[m[1].toLowerCase()]);
+  };
+  const factor = () => {
+    if (s[i] === '-') { i++; return -factor(); }
+    if (s[i] === '+') { i++; return factor(); }
+    if (s[i] === '(') { i++; const v = expr(); if (s[i] !== ')') throw 0; i++; return suffix(v); }
+    const m = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(s.slice(i));
+    if (!m) throw 0;
+    i += m[0].length;
+    return suffix(parseFloat(m[0]));
+  };
+  const term = () => {
+    let v = factor();
+    while (s[i] === '*' || s[i] === '/' || s[i] === 'x' || s[i] === 'X') {
+      const op = s[i++]; const r = factor();
+      v = op === '/' ? v / r : v * r;
+    }
+    return v;
+  };
+  const expr = () => {
+    let v = term();
+    while (s[i] === '+' || s[i] === '-') { const op = s[i++]; const r = term(); v = op === '+' ? v + r : v - r; }
+    return v;
+  };
+  try {
+    const v = expr();
+    if (i !== s.length || !isFinite(v)) throw 0;
+    return { ok: true, empty: false, v };
+  } catch (e) { return { ok: false, empty: false, v: 0 }; }
+}
+function prob(raw) {
+  const s = String(raw ?? '').trim();
+  const r = num(s);
+  if (!r.ok || r.empty) return { ...r, frac: false };
+  if (/%/.test(s)) return { ok: true, empty: false, v: r.v, frac: false };
+  if (r.v > 0 && r.v < 1 && !/[*\/+x]/i.test(s.replace(/^-/, ''))) return { ok: true, empty: false, v: r.v, frac: true };
+  return { ok: true, empty: false, v: r.v / 100, frac: false };
+}
+const isExpr = raw => /[a-z%*\/+()x×]/i.test(String(raw || '').replace(/^\s*[-−]/, '').replace(/[$€£¥₹,\s]/g, '')) || /\d\s*[-−]\s*\d/.test(String(raw || ''));
+function trimN(x, d = 2) { return String(+x.toFixed(d)); }
+function fmt(v, cur) {
+  if (cur === undefined) cur = A.cur ? (A.cur.model.currency ?? '$') : '$';
+  if (!isFinite(v)) return '–';
+  const a = Math.abs(v); let s;
+  if (a >= 1e9) s = trimN(a / 1e9) + 'B';
+  else if (a >= 1e6) s = trimN(a / 1e6) + 'M';
+  else if (a >= 1e3) s = trimN(a / 1e3) + 'K';
+  else s = trimN(a, a < 10 ? 2 : 0);
+  return (v < -1e-9 ? '−' : '') + cur + s;
+}
+function fmtFull(v, cur) {
+  if (cur === undefined) cur = A.cur ? (A.cur.model.currency ?? '$') : '$';
+  return (v < 0 ? '−' : '') + cur + Math.round(Math.abs(v)).toLocaleString('en-US');
+}
+const pct = v => (isFinite(v) ? trimN(v * 100, 1) : '–') + '%';
+const pctRaw = v => trimN(v * 100, 2);
+const plural = (n, w, ws) => `${n} ${n === 1 ? w : (ws || w + 's')}`;
+function ago(ts) {
+  const s = (Date.now() - ts) / 1000;
+  if (s < 50) return 'just now';
+  if (s < 3600) return Math.round(s / 60) + ' min ago';
+  if (s < 86400) return Math.round(s / 3600) + ' h ago';
+  if (s < 86400 * 6) return Math.round(s / 86400) + ' d ago';
+  return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function trunc(str, maxPx, fs, w = 0.53) {
+  str = String(str);
+  const maxC = Math.max(4, Math.floor(maxPx / (fs * w)));
+  return str.length > maxC ? str.slice(0, maxC - 1).trimEnd() + '…' : str;
+}
+function wrap(str, maxC, maxLines = 99) {
+  const words = String(str).split(/\s+/).filter(Boolean); const lines = []; let line = '';
+  for (const w of words) {
+    if ((line + ' ' + w).trim().length > maxC && line) { lines.push(line); line = w; }
+    else line = (line + ' ' + w).trim();
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) { const out = lines.slice(0, maxLines); out[maxLines - 1] = out[maxLines - 1].replace(/[\s,.;:]+$/, '') + '…'; return out; }
+  return lines;
+}
+const fileName = (t, ext) => ((String(t || 'Decision').replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 64)) || 'Decision') + '.' + ext;
+
+/* ---------- palettes for drawing ---------- */
+const PAL = {
+  light: { ink: '#0E1A2B', ink2: '#425169', ink3: '#6B7A90', edge: '#8996A9', surface: '#FFFFFF', line: '#D3DBE5', dec: '#16233B', decIcon: '#FFFFFF', chance: '#FFFFFF', chanceStroke: '#16233B', end: '#16233B', goldBand: 'rgba(242,183,5,0.40)', gold: '#F2B705', goldSoft: '#FFF2C2', goldInk: '#4A3600', tag: '#E9EEF5', tagInk: '#2A3A52', warn: '#B45309', focus: '#2C59E0', stage: '#F7F9FC',
+    series: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'] },
+  dark: { ink: '#E8EDF5', ink2: '#AAB6C8', ink3: '#7B889D', edge: '#5E6C84', surface: '#111927', line: '#2C3852', dec: '#DCE4F2', decIcon: '#111927', chance: '#111927', chanceStroke: '#DCE4F2', end: '#DCE4F2', goldBand: 'rgba(255,200,61,0.30)', gold: '#FFC83D', goldSoft: '#3A2F0E', goldInk: '#FFE08A', tag: '#1E2A42', tagInk: '#CBD5E4', warn: '#F2A24C', focus: '#7090FF', stage: '#0E1522',
+    series: ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'] },
+};
+const isDark = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches); };
+const pal = () => PAL[isDark() ? 'dark' : 'light'];
+const sColor = (i, P = pal()) => i < 8 ? P.series[i] : P.ink3;
+
+/* ---------- state ---------- */
+const KEY = 'emv-decision-tree:v1';
+const A = { lib: { decisions: [] }, cur: null, sol: null, hist: [], fut: [], snap: '', pending: false, zoom: 'fit', zv: 1, dtab: 'calc', focusId: null, tg: null, bestSig: '', wi: null, search: '', storeOK: true };
+
+function readLib() {
+  try { const s = localStorage.getItem(KEY); if (s) { const d = JSON.parse(s); if (d && Array.isArray(d.decisions)) return d; } }
+  catch (e) { A.storeOK = false; }
+  return { decisions: [] };
+}
+function writeLib() {
+  try { localStorage.setItem(KEY, JSON.stringify(A.lib)); A.storeOK = true; }
+  catch (e) { A.storeOK = false; }
+  setSaved();
+}
+let saveT = 0;
+function scheduleSave() { setSaved('saving'); clearTimeout(saveT); saveT = setTimeout(writeLib, 350); }
+function setSaved(state) {
+  const el = $('#saved'); if (!el) return;
+  if (state === 'saving') { el.innerHTML = 'Saving…'; return; }
+  el.innerHTML = A.storeOK ? `${I.checkC}Saved in this browser` : `${I.alert}Not saved. Export a model file to keep it`;
+}
+
+/* ---------- model ---------- */
+const M = () => A.cur.model;
+const kidsOf = (m, n) => (!n || n.type === 'end') ? [] : n.kids.filter(k => m.nodes[k]);
+function newNode(type = 'end', o = {}) { return { id: uid(), type, name: '', q: '', cost: '', prob: '', value: '', kids: [], ...o }; }
+function buildModel(spec) {
+  const nodes = {}; const root = uid();
+  nodes[root] = { id: root, type: 'decision', name: '', q: '', cost: '', prob: '', value: '', kids: [] };
+  const add = (pid, s) => {
+    const n = newNode(s.type || 'end', { name: s.name || '', q: s.q || '', cost: s.cost || '', prob: s.prob || '', value: s.value || '' });
+    nodes[n.id] = n; nodes[pid].kids.push(n.id);
+    (s.kids || []).forEach(k => add(n.id, k));
+  };
+  spec.options.forEach(o => add(root, o));
+  return { title: spec.title || '', mode: spec.mode || 'value', currency: spec.currency ?? '$', notes: spec.notes || '', root, nodes };
+}
+function findParent(m, id) { for (const k in m.nodes) if (m.nodes[k].kids.includes(id)) return k; return null; }
+function label(m, id, par) {
+  const n = m.nodes[id]; if (!n) return '';
+  if (n.name && n.name.trim()) return n.name.trim();
+  const pid = (par && par[id]) || findParent(m, id);
+  if (!pid) return m.title || 'Decision';
+  const p = m.nodes[pid]; const i = p.kids.indexOf(id) + 1;
+  return p.type === 'chance' ? `Outcome ${i}` : (pid === m.root ? `Option ${i}` : `Choice ${i}`);
+}
+function cloneSub(m, id) {
+  const n = m.nodes[id]; const c = { ...n, id: uid(), kids: [] };
+  m.nodes[c.id] = c;
+  n.kids.filter(k => m.nodes[k]).forEach(k => c.kids.push(cloneSub(m, k)));
+  return c.id;
+}
+function removeSub(m, id) { const n = m.nodes[id]; if (!n) return; n.kids.forEach(k => removeSub(m, k)); delete m.nodes[id]; }
+
+/* ---------- examples ---------- */
+const EXAMPLES = [
+  { key: 'vendor', name: 'Vendor launch risk', desc: 'Stay with a risky vendor, switch, or pay for a backup on standby.', spec: {
+    title: 'Voice launch: how do we protect the go-live date?', mode: 'cost',
+    notes: 'Two-year view. Primary vendor costs $2.8M in year 1 and $1.9M in year 2. A late launch costs $1.25M per week, and we assume 10 weeks if it slips. A backup vendor costs $291K to stand up on time and $3.1M per year to run.',
+    options: [
+      { name: 'Stay with primary vendor', type: 'chance', q: 'Will the primary vendor launch on time?', kids: [
+        { name: 'On time', prob: '50', value: '2.8M + 1.9M' },
+        { name: 'Late by 10 weeks', prob: '50', value: '2.8M + 1.9M + 1.25M*10' }] },
+      { name: 'Switch to backup vendor', cost: '291K', type: 'end', value: '3.1M*2' },
+      { name: 'Keep backup on standby', cost: '291K', type: 'chance', q: 'Will the primary vendor launch on time?', kids: [
+        { name: 'On time', prob: '50', value: '2.8M + 1.9M' },
+        { name: 'Late, switch to backup', prob: '50', value: '3.1M*2' }] }] } },
+  { key: 'team', name: 'Hold the team or release it', desc: 'Keep a services team on an unsigned SOW to protect continuity, or release them to a signed deal.', spec: {
+    title: 'Hold the project team for the next SOW, or release them to a signed deal?', mode: 'value',
+    notes: 'Values are project margin over the next six months across both engagements. Phase 2 is worth $600K in margin. Keeping the same team skips storming and norming and is worth about $150K in efficiency. A new team would cost about $300K in ramp-up, knowledge transfer and rework. Holding means 5 people on the bench for about 2 weeks at $10K per person per week, and the signed deal gets staffed with contractors at $150K margin instead of $400K with our own team. If Phase 2 never signs, the held team is redeployed late for about $100K.',
+    options: [
+      { name: 'Hold the team for Phase 2', cost: '5 * 10K * 2', type: 'chance', q: 'Will the customer sign the Phase 2 SOW?', kids: [
+        { name: 'Customer signs Phase 2', prob: '80', value: '600K + 150K + 150K' },
+        { name: 'Customer doesn’t sign', prob: '20', value: '150K + 100K' }] },
+      { name: 'Release the team now', type: 'chance', q: 'Will the customer sign the Phase 2 SOW?', kids: [
+        { name: 'Signs, new team ramps up', prob: '80', value: '400K + 600K', cost: '300K' },
+        { name: 'Customer doesn’t sign', prob: '20', value: '400K' }] }] } },
+  { key: 'build', name: 'Build or upgrade', desc: 'The classic textbook case: a big build versus a smaller upgrade, with uncertain demand.', spec: {
+    title: 'Build a new plant or upgrade the current one?', mode: 'value',
+    notes: 'Values are revenue over the planning horizon in each demand scenario. Upfront costs are the investment for each option.',
+    options: [
+      { name: 'Build new plant', cost: '120M', type: 'chance', q: 'What will demand be?', kids: [
+        { name: 'Strong demand', prob: '60', value: '200M' }, { name: 'Weak demand', prob: '40', value: '90M' }] },
+      { name: 'Upgrade current plant', cost: '50M', type: 'chance', q: 'What will demand be?', kids: [
+        { name: 'Strong demand', prob: '60', value: '120M' }, { name: 'Weak demand', prob: '40', value: '60M' }] }] } },
+  { key: 'proto', name: 'Prototype first?', desc: 'Spend on a prototype to raise the odds of a successful launch, or skip it.', spec: {
+    title: 'Should we build a prototype before launch?', mode: 'value',
+    notes: 'Results are the net payoff of the launch. The prototype costs $100K up front.',
+    options: [
+      { name: 'Build a prototype', cost: '100K', type: 'chance', q: 'How does the market respond?', kids: [
+        { name: 'Success', prob: '70', value: '500K' }, { name: 'Failure', prob: '30', value: '-50K' }] },
+      { name: 'Skip the prototype', type: 'chance', q: 'How does the market respond?', kids: [
+        { name: 'Success', prob: '20', value: '500K' }, { name: 'Failure', prob: '80', value: '-250K' }] }] } },
+  { key: 'pilot', name: 'Pilot, then decide', desc: 'A two-step decision: run a pilot, then choose whether to roll out based on how it went.', spec: {
+    title: 'Run a pilot before the full rollout?', mode: 'value',
+    notes: 'Values are net benefits over three years. A pilot costs $150K. A full rollout costs $1M.',
+    options: [
+      { name: 'Run a pilot first', cost: '150K', type: 'chance', q: 'How does the pilot go?', kids: [
+        { name: 'Pilot works', prob: '60', type: 'decision', q: 'Roll out to everyone?', kids: [
+          { name: 'Roll out', cost: '1M', type: 'chance', q: 'How many people adopt it?', kids: [
+            { name: 'High adoption', prob: '80', value: '3M' }, { name: 'Low adoption', prob: '20', value: '800K' }] },
+          { name: 'Stop here', value: '0' }] },
+        { name: 'Pilot struggles', prob: '40', type: 'decision', q: 'Roll out anyway?', kids: [
+          { name: 'Roll out anyway', cost: '1M', type: 'chance', q: 'How many people adopt it?', kids: [
+            { name: 'High adoption', prob: '25', value: '3M' }, { name: 'Low adoption', prob: '75', value: '800K' }] },
+          { name: 'Stop here', value: '0' }] }] },
+      { name: 'Roll out now', cost: '1M', type: 'chance', q: 'How many people adopt it?', kids: [
+        { name: 'High adoption', prob: '50', value: '3M' }, { name: 'Low adoption', prob: '50', value: '800K' }] }] } },
+];
+const BLANK = { title: '', mode: 'value', notes: '', options: [{ name: '', type: 'end' }, { name: '', type: 'end' }] };
+
+/* ---------- engine ---------- */
+function solve(m, ov) {
+  const cm = m.mode === 'cost';
+  const sh = (x, c) => cm ? x + c : x - c;
+  const ev = {}, adj = {}, best = {}, ties = {}, dist = {}, par = {}, pv = {}, cost = {}, pathP = {}, total = {}, onPath = {}, dim = {}, issues = [];
+  const L = id => label(m, id, par);
+  const go = id => {
+    const n = m.nodes[id]; const ks = kidsOf(m, n);
+    if (n.type === 'end' || !ks.length) {
+      if (n.type !== 'end') {
+        issues.push({ id, kind: 'nokids', msg: `Add at least one ${n.type === 'chance' ? 'outcome' : 'choice'} under “${L(id)}”` });
+        ev[id] = 0; dist[id] = [{ p: 1, v: 0, leaf: id }]; return;
+      }
+      const r = num(n.value);
+      if (!r.ok) issues.push({ id, f: 'value', kind: 'bad', msg: `“${n.value}” for “${L(id)}” isn’t a number. Try 1.2M or 250k.` });
+      else if (r.empty) issues.push({ id, f: 'value', kind: 'empty', msg: `Enter a ${cm ? 'cost' : 'value'} for “${L(id)}”` });
+      ev[id] = r.ok ? r.v : 0; dist[id] = [{ p: 1, v: ev[id], leaf: id }]; return;
+    }
+    const cs = ks.map(k => {
+      par[k] = id; go(k);
+      const c = num(m.nodes[k].cost);
+      if (!c.ok) issues.push({ id: k, f: 'cost', kind: 'bad', msg: `Cost “${m.nodes[k].cost}” for “${L(k)}” isn’t a number` });
+      cost[k] = c.ok ? c.v : 0; return cost[k];
+    });
+    ks.forEach((k, i) => adj[k] = sh(ev[k], cs[i]));
+    if (n.type === 'chance') {
+      const ps = ks.map(k => {
+        if (ov && k in ov) return ov[k];
+        const r = prob(m.nodes[k].prob);
+        if (r.empty) { issues.push({ id: k, f: 'prob', kind: 'empty', msg: `Enter a likelihood for “${L(k)}”` }); return 0; }
+        if (!r.ok) { issues.push({ id: k, f: 'prob', kind: 'bad', msg: `Likelihood “${m.nodes[k].prob}” for “${L(k)}” isn’t a number` }); return 0; }
+        if (r.v < 0 || r.v > 1) issues.push({ id: k, f: 'prob', kind: 'bad', msg: `Likelihood for “${L(k)}” must be between 0% and 100%` });
+        return r.v;
+      });
+      ks.forEach((k, i) => pv[k] = ps[i]);
+      const s = ps.reduce((a, b) => a + b, 0);
+      if (!ov && Math.abs(s - 1) > 0.0005 && !ps.some((p, i) => prob(m.nodes[ks[i]].prob).empty)) issues.push({ id, kind: 'sum', sum: s, msg: `Likelihoods for “${n.q || L(id)}” add up to ${pct(s)}, not 100%` });
+      ev[id] = ks.reduce((a, k, i) => a + ps[i] * adj[k], 0);
+      dist[id] = [];
+      ks.forEach((k, i) => dist[k].forEach(d => dist[id].push({ p: d.p * ps[i], v: sh(d.v, cs[i]), leaf: d.leaf })));
+    } else {
+      let bi = 0;
+      ks.forEach((k, i) => { if (cm ? adj[k] < adj[ks[bi]] - 1e-9 : adj[k] > adj[ks[bi]] + 1e-9) bi = i; });
+      best[id] = ks[bi]; ties[id] = ks.filter(k => Math.abs(adj[k] - adj[ks[bi]]) < 1e-9);
+      ev[id] = adj[ks[bi]];
+      dist[id] = dist[ks[bi]].map(d => ({ p: d.p, v: sh(d.v, cs[bi]), leaf: d.leaf }));
+    }
+  };
+  go(m.root);
+  const walk = (id, p, acc, on, dd) => {
+    const n = m.nodes[id]; pathP[id] = p; if (on) onPath[id] = true; if (dd) dim[id] = true;
+    const ks = kidsOf(m, n);
+    if (n.type === 'end' || !ks.length) { total[id] = sh(ev[id], acc); return; }
+    ks.forEach(k => {
+      const isBest = n.type !== 'decision' || best[id] === k;
+      walk(k, p * (n.type === 'chance' ? (pv[k] ?? 0) : 1), acc + (cost[k] || 0), on && isBest, dd || !isBest);
+    });
+  };
+  walk(m.root, 1, 0, true, false);
+  return { cm, ev, adj, best, ties, dist, par, pv, cost, pathP, total, onPath, dim, issues };
+}
+function optionStats(m, s) {
+  const root = m.nodes[m.root];
+  return kidsOf(m, root).map((k, i) => {
+    const c = s.cost[k] || 0;
+    const d = s.dist[k].map(x => ({ p: x.p, v: s.cm ? x.v + c : x.v - c }));
+    const vals = d.map(x => x.v);
+    const bestV = s.cm ? Math.min(...vals) : Math.max(...vals);
+    const worstV = s.cm ? Math.max(...vals) : Math.min(...vals);
+    const pW = d.filter(x => Math.abs(x.v - worstV) < 1e-6).reduce((a, x) => a + x.p, 0);
+    return { id: k, i, name: label(m, k, s.par), ev: s.adj[k], best: bestV, worst: worstV, pWorst: pW, isBest: s.best[m.root] === k, upfront: c };
+  });
+}
+function ranked(m, s) {
+  const st = optionStats(m, s);
+  const sorted = [...st].sort((a, b) => s.cm ? a.ev - b.ev : b.ev - a.ev);
+  return { st, sorted, b: sorted[0], nx: sorted[1], tie: sorted[1] && Math.abs(sorted[1].ev - sorted[0].ev) < 1e-9 };
+}
+function allPaths(m, s) {
+  const out = [];
+  const rec = (id, route, p, acc, pol, opt) => {
+    const n = m.nodes[id]; const ks = kidsOf(m, n);
+    if (n.type === 'end' || !ks.length) { if (opt) out.push({ leaf: id, route, p, total: s.cm ? s.ev[id] + acc : s.ev[id] - acc, pol, opt }); return; }
+    ks.forEach(k => rec(k, route.concat(label(m, k, s.par)), p * (n.type === 'chance' ? (s.pv[k] ?? 0) : 1), acc + (s.cost[k] || 0),
+      pol && (n.type !== 'decision' || id === m.root || s.best[id] === k), id === m.root ? k : opt));
+  };
+  rec(m.root, [], 1, 0, true, null);
+  return out;
+}
+function calcSteps(m, s) {
+  const steps = []; const c = m.currency ?? '$'; const cm = s.cm;
+  const rec = id => {
+    const n = m.nodes[id]; const ks = kidsOf(m, n);
+    if (n.type === 'end' || !ks.length) return;
+    ks.forEach(rec);
+    const isRoot = id === m.root;
+    const name = isRoot ? (m.title || 'The decision') : (n.q || label(m, id, s.par));
+    const where = isRoot ? '' : pathLabel(m, s, id);
+    if (n.type === 'chance') {
+      const parts = ks.map(k => `${pct(s.pv[k] ?? 0)} × <b>${fmt(s.adj[k], c)}</b>`);
+      const extra = ks.filter(k => s.cost[k]).map(k => `${esc(label(m, k, s.par))} includes ${fmt(s.cost[k], c)} extra cost`);
+      steps.push({ id, kind: 'chance', title: name, where, html: parts.join(' + ') + (extra.length ? `<br><span>${extra.join('. ')}.</span>` : ''), res: `EMV ${fmt(s.ev[id], c)}`,
+        text: `${name}${where ? ' (' + where + ')' : ''}: ` + ks.map(k => `${pct(s.pv[k] ?? 0)} x ${fmt(s.adj[k], c)}`).join(' + ') + ` = ${fmt(s.ev[id], c)}` });
+    } else {
+      const lines = ks.map(k => `${esc(label(m, k, s.par))}: <b>${fmt(s.adj[k], c)}</b>` + (s.cost[k] ? ` (includes ${fmt(s.cost[k], c)} upfront)` : ''));
+      const bn = label(m, s.best[id], s.par);
+      steps.push({ id, kind: 'decision', final: isRoot, title: name, where, html: lines.join('<br>'), res: `Choose “${bn}”, the ${cm ? 'lowest expected cost' : 'highest expected value'}: ${fmt(s.ev[id], c)}`,
+        text: `${name}${where ? ' (' + where + ')' : ''}: ` + ks.map(k => `${label(m, k, s.par)} ${fmt(s.adj[k], c)}`).join(', ') + `. Choose ${bn} (${fmt(s.ev[id], c)}).` });
+    }
+  };
+  rec(m.root);
+  return steps;
+}
+function pathLabel(m, s, id) {
+  const parts = []; let cur = id;
+  while (s.par[cur] && s.par[cur] !== m.root) { parts.unshift(label(m, cur, s.par)); cur = s.par[cur]; }
+  if (s.par[cur] === m.root) parts.unshift(label(m, cur, s.par));
+  return parts.join(' › ');
+}
+
+/* ---------- history ---------- */
+function begin() { if (!A.pending) { A.hist.push(A.snap); if (A.hist.length > 120) A.hist.shift(); A.fut = []; A.pending = true; updUndo(); } }
+function commit() { if (!A.cur) return; A.snap = JSON.stringify(M()); A.pending = false; updUndo(); }
+let idleT = 0;
+function changed() {
+  A.sol = solve(M());
+  A.cur.updated = Date.now();
+  updateInline(); renderResults(); scheduleSave();
+  clearTimeout(idleT); idleT = setTimeout(() => { if (A.pending) commit(); }, 1200);
+}
+function structural(fn) { begin(); fn(); commit(); A.sol = solve(M()); A.cur.updated = Date.now(); renderBuild(); renderResults(); scheduleSave(); }
+function undo() {
+  if (A.pending) commit();
+  if (!A.hist.length) return;
+  A.fut.push(JSON.stringify(M())); A.cur.model = JSON.parse(A.hist.pop()); A.snap = JSON.stringify(M());
+  afterRestore();
+}
+function redo() {
+  if (!A.fut.length) return;
+  A.hist.push(JSON.stringify(M())); A.cur.model = JSON.parse(A.fut.pop()); A.snap = JSON.stringify(M());
+  afterRestore();
+}
+function afterRestore() { A.sol = solve(M()); A.cur.updated = Date.now(); renderBuild(); renderResults(); scheduleSave(); updUndo(); }
+function updUndo() { const u = $('#btnUndo'), r = $('#btnRedo'); if (u) u.disabled = !(A.hist.length || A.pending); if (r) r.disabled = !A.fut.length; }
+
+/* ---------- build form ---------- */
+const build = $('#build');
+function moneyIn(id, f, ph) {
+  const n = M().nodes[id];
+  return `<div class="num" data-num="${id}:${f}"><span class="ad">${esc(M().currency ?? '')}</span><input data-f="${f}" data-id="${id}" value="${esc(n[f])}" placeholder="${ph}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${f === 'cost' ? 'Cost' : (M().mode === 'cost' ? 'Cost' : 'Value')}"><span class="hint"></span></div>`;
+}
+function pctIn(id) {
+  const n = M().nodes[id];
+  return `<div class="num pct" data-num="${id}:prob"><input data-f="prob" data-id="${id}" value="${esc(n.prob)}" placeholder="0" inputmode="decimal" autocomplete="off" aria-label="Likelihood in percent"><span class="ad r">%</span><span class="hint"></span></div>`;
+}
+function optHTML(id, depth, idx, pid) {
+  const m = M(), n = m.nodes[id], top = pid === m.root;
+  const types = [['end', 'Known result'], ['chance', 'Uncertain'], ['decision', 'Another decision']];
+  return `<section class="opt" data-id="${id}" data-kind="opt">
+    <div class="opt-head">${top ? `<span class="sw" style="--c:${sColor(idx)}"></span>` : ''}
+      <input class="opt-name" data-f="name" data-id="${id}" value="${esc(n.name)}" placeholder="${top ? 'Option ' + (idx + 1) : 'Choice ' + (idx + 1)}" aria-label="Option name" autocomplete="off">
+      <button class="icon-btn" data-act="menu" data-id="${id}" aria-label="Actions for this option" aria-haspopup="menu">${I.more}</button>
+    </div>
+    <div class="opt-body">
+      <div class="frow"><label>Upfront cost</label>${moneyIn(id, 'cost', '0')}</div>
+      <div class="frow stack"><span class="lbl">What happens after you choose it?</span>
+        <div class="seg" role="group" aria-label="What happens next">${types.map(([t, l]) => `<button data-act="type" data-id="${id}" data-t="${t}" aria-pressed="${n.type === t}">${l}</button>`).join('')}</div></div>
+      ${nextHTML(id, depth)}
+    </div>
+    <div class="opt-foot" data-foot="${id}"></div>
+  </section>`;
+}
+function nextHTML(id, depth) {
+  const m = M(), n = m.nodes[id];
+  if (n.type === 'end') return `<div class="frow"><label>${m.mode === 'cost' ? 'Cost of the result' : 'Value of the result'}</label>${moneyIn(id, 'value', '0')}</div>`;
+  if (n.type === 'chance') return chanceHTML(id, depth);
+  return `<div class="subdec"><input class="q-in" data-f="q" data-id="${id}" value="${esc(n.q)}" placeholder="Name the next decision, e.g. Roll out to everyone?" aria-label="Next decision" autocomplete="off">
+    ${kidsOf(m, n).map((k, i) => optHTML(k, depth + 1, i, id)).join('')}
+    <button class="add-btn sm" data-act="add-kid" data-id="${id}">${I.plus}Add a choice</button></div>`;
+}
+function chanceHTML(id, depth) {
+  const m = M(), n = m.nodes[id];
+  return `<div class="ocs" data-chance="${id}">
+    <input class="q-in" data-f="q" data-id="${id}" value="${esc(n.q)}" placeholder="What’s uncertain? e.g. Will the vendor deliver on time?" aria-label="What is uncertain" autocomplete="off">
+    <div class="oc-h"><span>Outcome</span><span class="r">Likelihood</span><span class="r">${m.mode === 'cost' ? 'Cost' : 'Value'}</span><span></span></div>
+    ${kidsOf(m, n).map((k, i) => ocHTML(k, depth, i, id)).join('')}
+    <div class="oc-foot"><button class="link-btn" data-act="add-kid" data-id="${id}">${I.plus}Add outcome</button><span class="sum" data-sum="${id}"></span></div>
+  </div>`;
+}
+function ocHTML(id, depth, idx) {
+  const m = M(), n = m.nodes[id];
+  const showCost = n.costOn || (n.cost && String(n.cost).trim());
+  let sub = '';
+  if (n.type === 'chance') sub = `<div class="oc-sub"><div class="oc-then">If this happens, there’s another uncertainty</div>${chanceHTML(id, depth + 1)}</div>`;
+  if (n.type === 'decision') sub = `<div class="oc-sub"><div class="oc-then">If this happens, you decide again</div><div class="subdec"><input class="q-in" data-f="q" data-id="${id}" value="${esc(n.q)}" placeholder="Name the next decision, e.g. Roll out anyway?" aria-label="Next decision" autocomplete="off">${kidsOf(m, n).map((k, i) => optHTML(k, depth + 1, i, id)).join('')}<button class="add-btn sm" data-act="add-kid" data-id="${id}">${I.plus}Add a choice</button></div></div>`;
+  return `<div class="oc" data-id="${id}" data-kind="oc">
+    <div class="oc-row">
+      <input class="oc-name" data-f="name" data-id="${id}" value="${esc(n.name)}" placeholder="Outcome ${idx + 1}" aria-label="Outcome name" autocomplete="off">
+      ${pctIn(id)}
+      ${n.type === 'end' ? moneyIn(id, 'value', '0') : `<span class="oc-ev" data-ocev="${id}"></span>`}
+      <button class="icon-btn sm" data-act="menu" data-id="${id}" aria-label="Actions for this outcome" aria-haspopup="menu">${I.more}</button>
+    </div>
+    ${showCost ? `<div class="oc-extra"><span class="lbl">Extra cost if this happens</span>${moneyIn(id, 'cost', '0')}<button class="icon-btn sm" data-act="rm-cost" data-id="${id}" aria-label="Remove extra cost">${I.x}</button></div>` : ''}
+    ${sub}
+  </div>`;
+}
+function renderBuild() {
+  const m = M(), root = m.nodes[m.root];
+  const st = build.scrollTop;
+  build.innerHTML = `
+  <div class="step">
+    <div class="step-h"><span class="step-n">1</span><h2>What are you deciding?</h2></div>
+    <textarea class="title-in" data-m="title" rows="1" placeholder="e.g. Should we hire a backup vendor?" aria-label="What are you deciding">${esc(m.title)}</textarea>
+    <div class="choice" role="radiogroup" aria-label="How should options be judged">
+      <button role="radio" data-act="mode" data-v="cost" aria-checked="${m.mode === 'cost'}"><span class="radio-dot"></span><span><b>Lowest cost wins</b><small>Enter what each result would cost you.</small></span></button>
+      <button role="radio" data-act="mode" data-v="value" aria-checked="${m.mode === 'value'}"><span class="radio-dot"></span><span><b>Highest value wins</b><small>Enter what each result is worth. Use a minus for a loss.</small></span></button>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-h"><span class="step-n">2</span><h2>What are your options?</h2></div>
+    <p class="step-help">List each path you could take. Say what it costs up front and what could happen next. You can type amounts like 1.2M, 250k or 1.25M*10.</p>
+    ${kidsOf(m, root).map((k, i) => optHTML(k, 0, i, m.root)).join('')}
+    <button class="add-btn" data-act="add-kid" data-id="${m.root}">${I.plus}Add an option</button>
+  </div>
+  <div class="step">
+    <div class="step-h"><span class="step-n">3</span><h2>Notes and assumptions</h2></div>
+    <p class="step-help">Optional. These appear on your exported slide and report.</p>
+    <textarea class="notes" data-m="notes" placeholder="e.g. Two-year view. A delay costs $1.25M per week." aria-label="Notes and assumptions">${esc(m.notes)}</textarea>
+    <div class="frow" style="margin-top:14px"><label for="curSel">Currency symbol</label>
+      <select id="curSel" class="select" data-m="currency">${['$', '€', '£', '¥', '₹', 'CHF ', 'A$', 'C$', ''].map(c => `<option value="${esc(c)}" ${c === (m.currency ?? '$') ? 'selected' : ''}>${c ? esc(c.trim()) : 'None'}</option>`).join('')}</select></div>
+  </div>`;
+  build.scrollTop = st;
+  fitTitle();
+  updateInline();
+}
+function fitTitle() { const t = build.querySelector('.title-in'); if (!t) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
+function updateInline() {
+  const m = M(), s = A.sol, c = m.currency ?? '$';
+  $$('[data-num]', build).forEach(el => {
+    const [id, f] = el.dataset.num.split(':'); const n = m.nodes[id]; if (!n) return;
+    const raw = n[f]; const hint = el.querySelector('.hint'); let txt = '', err = false;
+    if (f === 'prob') { const r = prob(raw); if (!r.ok) { err = true; txt = 'Enter a percent'; } else if (!r.empty && (r.frac || isExpr(raw))) txt = '= ' + pct(r.v); }
+    else { const r = num(raw); if (!r.ok) { err = true; txt = 'Try 1.2M or 250k'; } else if (!r.empty && isExpr(raw)) txt = '= ' + fmt(r.v, c); }
+    el.classList.toggle('err', err); hint.textContent = txt; el.classList.toggle('has-hint', !!txt);
+  });
+  $$('[data-sum]', build).forEach(el => {
+    const id = el.dataset.sum; const n = m.nodes[id]; if (!n) return;
+    const ks = kidsOf(m, n); const ps = ks.map(k => prob(m.nodes[k].prob));
+    const sum = ps.reduce((a, r) => a + (r.ok && !r.empty ? r.v : 0), 0);
+    const empties = ps.filter(r => r.empty).length;
+    const btn = l => `<button class="link-btn" data-act="balance" data-id="${id}">${l}</button>`;
+    if (!empties && Math.abs(sum - 1) < 0.0005) { el.className = 'sum ok'; el.innerHTML = `${I.checkC}Adds up to 100%`; }
+    else if (sum > 1 + 0.0005) { el.className = 'sum bad'; el.innerHTML = `${pct(sum)}, over 100% ${btn('Scale to 100%')}`; }
+    else if (empties) { el.className = 'sum bad'; el.innerHTML = `${plural(empties, 'outcome')} without a likelihood ${btn(sum < 1 - 0.0005 ? 'Split the rest' : 'Spread evenly')}`; }
+    else { el.className = 'sum bad'; el.innerHTML = `${pct(sum)} so far ${btn('Fill to 100%')}`; }
+  });
+  $$('[data-foot]', build).forEach(el => {
+    const id = el.dataset.foot; const pid = s.par[id]; if (!pid || !(id in s.adj)) { el.innerHTML = ''; return; }
+    const isBest = s.best[pid] === id; const top = pid === m.root;
+    const bestV = s.adj[s.best[pid]]; const diff = Math.abs(s.adj[id] - bestV);
+    let badge = '';
+    if (isBest && kidsOf(m, m.nodes[pid]).length > 1) badge = `<span class="badge rec">${I.check}${top ? 'Recommended' : 'Best choice here'}</span>`;
+    else if (!isBest) badge = `<span class="badge muted">${fmt(diff, c)} ${s.cm ? 'more' : 'less'} than the best</span>`;
+    el.innerHTML = `<span>${s.cm ? 'Expected cost' : 'Expected value'} <b>${fmt(s.adj[id], c)}</b></span>${badge}`;
+    el.closest('.opt')?.classList.toggle('is-best', isBest && kidsOf(m, m.nodes[pid]).length > 1);
+  });
+  $$('[data-ocev]', build).forEach(el => { const id = el.dataset.ocev; el.innerHTML = `<b>${fmt(s.adj[id] ?? 0, c)}</b>expected`; });
+  $('#topTitle').textContent = m.title || 'Untitled decision';
+}
+
+/* ---------- form events ---------- */
+build.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.m) { begin(); M()[t.dataset.m] = t.value; if (t.dataset.m === 'title') fitTitle(); if (t.dataset.m === 'currency') { commit(); A.sol = solve(M()); renderBuild(); renderResults(); scheduleSave(); return; } changed(); return; }
+  if (t.dataset.f && t.dataset.id) { const n = M().nodes[t.dataset.id]; if (!n) return; begin(); n[t.dataset.f] = t.value; changed(); }
+});
+build.addEventListener('change', e => { if (e.target.dataset.f || e.target.dataset.m) commit(); });
+build.addEventListener('focusin', e => { const host = e.target.closest('[data-id]'); setFocus(host ? host.dataset.id : null); });
+build.addEventListener('focusout', () => setTimeout(() => { if (!build.contains(document.activeElement)) setFocus(null); }, 0));
+build.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const t = e.target;
+  if (t.matches('.title-in')) { e.preventDefault(); build.querySelector('.opt-name')?.focus(); return; }
+  if (!t.matches('.oc-row input')) return;
+  e.preventDefault();
+  const oc = t.closest('.oc'); const box = oc.parentElement; const f = t.dataset.f;
+  const rows = [...box.children].filter(x => x.classList.contains('oc'));
+  const i = rows.indexOf(oc);
+  if (i < rows.length - 1) { rows[i + 1].querySelector(`.oc-row [data-f="${f}"]`)?.focus(); return; }
+  const cid = box.dataset.chance; addKid(cid);
+});
+function setFocus(id) {
+  if (A.focusId === id) return; A.focusId = id;
+  $$('#tree .tn').forEach(g => g.classList.toggle('is-focus', g.dataset.id === id));
+}
+
+/* ---------- structural actions ---------- */
+function addKid(pid) {
+  const m = M(); const p = m.nodes[pid]; if (!p) return;
+  let nid;
+  structural(() => {
+    const n = newNode('end');
+    if (p.type === 'chance') {
+      const used = kidsOf(m, p).reduce((a, k) => { const r = prob(m.nodes[k].prob); return a + (r.ok && !r.empty ? r.v : 0); }, 0);
+      if (1 - used > 0.0001) n.prob = pctRaw(1 - used);
+    }
+    m.nodes[n.id] = n; p.kids.push(n.id); nid = n.id;
+  });
+  focusField(nid, 'name');
+}
+function setType(id, t) {
+  const m = M(), n = m.nodes[id]; if (!n || n.type === t) return;
+  structural(() => {
+    n.type = t;
+    if (t !== 'end' && !n.kids.filter(k => m.nodes[k]).length) {
+      for (let i = 0; i < 2; i++) { const k = newNode('end', t === 'chance' ? { prob: '50' } : {}); m.nodes[k.id] = k; n.kids.push(k.id); }
+    }
+    if (t === 'chance') {
+      const ks = kidsOf(m, n); if (ks.every(k => !String(m.nodes[k].prob).trim())) ks.forEach(k => m.nodes[k].prob = pctRaw(1 / ks.length));
+    }
+  });
+  if (t !== 'end') { const k = kidsOf(m, n)[0]; if (k) focusField(k, 'name', true); }
+}
+function balance(id) {
+  const m = M(), n = m.nodes[id]; const ks = kidsOf(m, n); if (!ks.length) return;
+  structural(() => {
+    const rs = ks.map(k => prob(m.nodes[k].prob));
+    const empties = ks.filter((k, i) => rs[i].empty || !rs[i].ok);
+    const used = rs.reduce((a, r) => a + (r.ok && !r.empty ? r.v : 0), 0);
+    if (empties.length && used < 1 - 0.0005) { const each = (1 - used) / empties.length; empties.forEach(k => m.nodes[k].prob = pctRaw(each)); }
+    else if (empties.length) { let acc = 0; ks.forEach((k, i) => { const v = i === ks.length - 1 ? 1 - acc : +(1 / ks.length).toFixed(4); acc += v; m.nodes[k].prob = pctRaw(v); }); }
+    else if (used > 0) { let acc = 0; ks.forEach((k, i) => { const v = i === ks.length - 1 ? 1 - acc : +(((rs[i].ok && !rs[i].empty ? rs[i].v : 0) / used).toFixed(4)); acc += v; m.nodes[k].prob = pctRaw(Math.max(0, v)); }); }
+    else ks.forEach(k => m.nodes[k].prob = pctRaw(1 / ks.length));
+  });
+  toast('Likelihoods now add up to 100%');
+}
+function delNode(id) {
+  const m = M(); const pid = findParent(m, id); if (!pid) return;
+  const nm = label(m, id);
+  structural(() => { m.nodes[pid].kids = m.nodes[pid].kids.filter(k => k !== id); removeSub(m, id); });
+  toast(`Deleted “${nm}”`, 'Undo', undo);
+}
+function dupNode(id) {
+  const m = M(); const pid = findParent(m, id); if (!pid) return; let nid;
+  structural(() => { nid = cloneSub(m, id); const ks = m.nodes[pid].kids; ks.splice(ks.indexOf(id) + 1, 0, nid); if (m.nodes[nid].name) m.nodes[nid].name += ' (copy)'; });
+  focusField(nid, 'name', true);
+}
+function moveNode(id, dir) {
+  const m = M(); const pid = findParent(m, id); if (!pid) return;
+  const ks = m.nodes[pid].kids; const i = ks.indexOf(id); const j = i + dir; if (j < 0 || j >= ks.length) return;
+  structural(() => { [ks[i], ks[j]] = [ks[j], ks[i]]; });
+  focusField(id, 'name');
+}
+function focusField(id, f, flash) {
+  requestAnimationFrame(() => {
+    const el = build.querySelector(`[data-id="${id}"][data-f="${f}"]`) || build.querySelector(`[data-id="${id}"] input`);
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    if (flash) { const host = el.closest('.opt,.oc'); host?.classList.remove('flash'); void host?.offsetWidth; host?.classList.add('flash'); }
+  });
+}
+function reveal(id) {
+  const m = M();
+  if (window.innerWidth <= 900) setMTab('build');
+  if (id === m.root) { const t = build.querySelector('.title-in'); t?.focus({ preventScroll: true }); t?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  const host = build.querySelector(`.opt[data-id="${id}"],.oc[data-id="${id}"]`);
+  if (!host) return;
+  host.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+  host.querySelector(`[data-id="${id}"][data-f="name"]`)?.focus({ preventScroll: true });
+  host.classList.remove('flash'); void host.offsetWidth; host.classList.add('flash');
+}
+function nodeMenu(btn, id) {
+  const m = M(); const pid = findParent(m, id); const p = m.nodes[pid]; const n = m.nodes[id];
+  const ks = p.kids; const i = ks.indexOf(id);
+  const items = [];
+  if (p.type === 'chance') {
+    if (!(n.costOn || String(n.cost || '').trim())) items.push({ icon: I.cost, label: 'Add an extra cost to this outcome', fn: () => { structural(() => { n.costOn = true; }); focusField(id, 'cost'); } });
+    if (n.type !== 'chance') items.push({ icon: I.chance, label: 'Follow with another uncertainty', fn: () => setType(id, 'chance') });
+    if (n.type !== 'decision') items.push({ icon: I.branch, label: 'Follow with another decision', fn: () => setType(id, 'decision') });
+    if (n.type !== 'end') items.push({ icon: I.flag, label: 'Make it a final result', fn: () => setType(id, 'end') });
+    items.push('-');
+  }
+  items.push({ icon: I.copy, label: 'Duplicate', fn: () => dupNode(id) });
+  if (i > 0) items.push({ icon: I.up, label: 'Move up', fn: () => moveNode(id, -1) });
+  if (i < ks.length - 1) items.push({ icon: I.down, label: 'Move down', fn: () => moveNode(id, 1) });
+  items.push('-');
+  items.push({ icon: I.trash, label: 'Delete', danger: true, fn: () => delNode(id) });
+  openMenu(btn, items);
+}
+
+/* ---------- menu, toast, tooltip ---------- */
+const menu = $('#menu');
+function openMenu(btn, items) {
+  A.menuItems = items; A.menuFrom = btn;
+  menu.innerHTML = items.map((it, i) => it === '-' ? '<hr>' : `<button role="menuitem" data-mi="${i}" class="${it.danger ? 'danger' : ''}">${it.icon || ''}<span>${esc(it.label)}</span></button>`).join('');
+  menu.classList.add('on');
+  const r = btn.getBoundingClientRect(); const mw = menu.offsetWidth, mh = menu.offsetHeight;
+  let x = r.right - mw, y = r.bottom + 6;
+  if (x < 8) x = 8; if (x + mw > innerWidth - 8) x = innerWidth - mw - 8;
+  if (y + mh > innerHeight - 8) y = Math.max(8, r.top - mh - 6);
+  menu.style.left = x + 'px'; menu.style.top = y + 'px';
+  menu.querySelector('button')?.focus();
+}
+function closeMenu(refocus) { if (!menu.classList.contains('on')) return; menu.classList.remove('on'); if (refocus) A.menuFrom?.focus(); }
+menu.addEventListener('click', e => { const b = e.target.closest('[data-mi]'); if (!b) return; const it = A.menuItems[+b.dataset.mi]; closeMenu(); it.fn(); });
+menu.addEventListener('keydown', e => {
+  const bs = $$('button', menu); const i = bs.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); bs[(i + 1) % bs.length].focus(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
+  if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); }
+  if (e.key === 'Tab') closeMenu();
+});
+document.addEventListener('pointerdown', e => { if (!menu.contains(e.target) && !e.target.closest('[aria-haspopup="menu"]')) closeMenu(); });
+let toastT = 0;
+function toast(msg, actLabel, fn) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>${actLabel ? `<button>${esc(actLabel)}</button>` : ''}`;
+  if (actLabel) t.querySelector('button').onclick = () => { t.classList.remove('on'); fn(); };
+  t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), actLabel ? 6000 : 2800);
+}
+const tip = $('#tip');
+function showTip(html, x, y) {
+  tip.innerHTML = html; tip.classList.add('on');
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let lx = x + 14, ly = y + 14;
+  if (lx + w > innerWidth - 8) lx = x - w - 14;
+  if (ly + h > innerHeight - 8) ly = y - h - 14;
+  tip.style.left = Math.max(8, lx) + 'px'; tip.style.top = Math.max(8, ly) + 'px';
+}
+const hideTip = () => tip.classList.remove('on');
+
+/* ---------- tree layout + drawing ---------- */
+const T = { COL: 350, ROW: 92, LEAD: 222, PADL: 40, PADT: 78, PADR: 230, PADB: 46 };
+function layoutTree(m) {
+  const items = []; let leaf = 0, maxD = 0;
+  const depth = id => { const ks = kidsOf(m, m.nodes[id]); return ks.length ? 1 + Math.max(...ks.map(depth)) : 0; };
+  const md = depth(m.root); T.COL = md >= 4 ? 292 : md === 3 ? 322 : 350; T.LEAD = T.COL - 128;
+  const place = (id, d, parent, oi) => {
+    const n = m.nodes[id]; const ks = kidsOf(m, n);
+    const it = { id, n, d, parent, kids: [], oi };
+    maxD = Math.max(maxD, d);
+    if (!ks.length) it.y = leaf++ * T.ROW;
+    else { it.kids = ks.map((k, i) => place(k, d + 1, it, d === 0 ? i : oi)); it.y = (it.kids[0].y + it.kids[it.kids.length - 1].y) / 2; }
+    it.x = d * T.COL; items.push(it); return it;
+  };
+  const root = place(m.root, 0, null, 0);
+  items.forEach(it => { it.x += T.PADL + 22; it.y += T.PADT; });
+  const W = Math.max(maxD * T.COL + T.PADL + 22 + T.PADR, 560);
+  const H = Math.max((leaf - 1) * T.ROW + T.PADT + T.PADB + 26, 220);
+  return { items, root, W, H };
+}
+const half = it => !it.parent ? 18 : it.n.type === 'decision' && kidsOf(M0(it), it.n).length ? 13 : it.n.type === 'chance' && kidsOf(M0(it), it.n).length ? 14 : (it.n.type === 'end' ? 0 : 13);
+let LM = null; const M0 = () => LM;
+function edgeD(p, c) {
+  const sx = p.x + half(p), ex = c.x - T.LEAD, tx = c.x - half(c) - (c.n.type === 'end' ? 0 : 3), mx = (sx + ex) / 2;
+  return `M${sx},${p.y} C${mx},${p.y} ${mx},${c.y} ${ex},${c.y} L${tx},${c.y}`;
+}
+function edge0(p) { const sx = p.x + half(p); return `M${sx},${p.y} C${sx},${p.y} ${sx},${p.y} ${sx},${p.y} L${sx},${p.y}`; }
+function nodeInner(it, s, m, P, o) {
+  const n = it.n, id = it.id, c = m.currency ?? '$', isRoot = !it.parent;
+  const on = !!s.onPath[id]; const pn = it.parent ? it.parent.n : null;
+  const pruned = pn && pn.type === 'decision' && s.best[it.parent.id] !== id;
+  const ks = kidsOf(m, n);
+  let h = '';
+  if (o.live) {
+    const right = n.type === 'end' ? 24 + Math.max(70, fmt(s.total[id] ?? 0, c).length * 8.1 + 26) : 24;
+    h += isRoot ? `<rect x="-34" y="-30" width="68" height="100" fill="transparent"/>` : `<rect x="${-T.LEAD + 2}" y="-30" width="${T.LEAD - 2 + right}" height="58" rx="10" fill="transparent"/>`;
+  }
+  if (it.parent && o.labels) {
+    const lx = -T.LEAD + 8; let nx = lx;
+    if (!it.parent.parent) { h += `<rect x="${lx}" y="-21" width="10" height="10" rx="2.5" fill="${sColor(it.oi, P)}"/>`; nx = lx + 16; }
+    const nm = label(m, id, s.par);
+    const t2 = trunc(nm, T.LEAD - (nx - lx) - 24, 13.5);
+    h += `<text x="${nx}" y="-11" font-size="13.5" font-weight="600" fill="${P.ink}" font-family="${F.c}">${esc(t2)}</text>`;
+    const meta = [];
+    if (pn.type === 'chance') meta.push(`<tspan font-weight="600" fill="${P.ink2}">${pct(s.pv[id] ?? 0)}</tspan>`);
+    if (s.cost[id]) meta.push(`<tspan>cost ${esc(fmt(s.cost[id], c))}</tspan>`);
+    if (meta.length) h += `<text x="${lx}" y="18" font-size="12" fill="${P.ink3}" font-family="${F.c}">${meta.join('<tspan dx="8"> </tspan>')}</text>`;
+    if (pruned) { const px = -T.LEAD - 16; h += `<path d="M${px - 4},7 L${px + 2},-7 M${px + 4},7 L${px + 10},-7" stroke="${P.ink2}" stroke-width="2.2" stroke-linecap="round" fill="none"/>`; }
+  }
+  if (isRoot || (n.type === 'decision' && ks.length) || (n.type !== 'end' && !ks.length)) {
+    const r = isRoot ? 18 : 13;
+    if (o.live) h += `<rect class="ring" x="${-r - 6}" y="${-r - 6}" width="${2 * r + 12}" height="${2 * r + 12}" rx="${isRoot ? 12 : 9}" fill="none" stroke="${P.focus}" stroke-width="2"/>`;
+    h += `<g class="glyph"><rect x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" rx="${isRoot ? 7 : 5}" fill="${n.type === 'chance' ? P.chance : P.dec}" ${n.type === 'chance' ? `stroke="${P.chanceStroke}" stroke-width="2"` : ''}/>`;
+    if (isRoot) h += `<path d="M-8,0 H-3 M-3,0 C1,0 1,-7 6,-7 M-3,0 C1,0 1,7 6,7" stroke="${P.decIcon}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    h += `</g>`;
+    if (!ks.length && o.labels) h += `<text x="${r + 10}" y="4" font-size="12.5" font-weight="600" fill="${P.warn}" font-family="${F.c}">Add ${n.type === 'chance' ? 'outcomes' : 'choices'}</text>`;
+  } else if (n.type === 'chance') {
+    if (o.live) h += `<circle class="ring" r="20" fill="none" stroke="${P.focus}" stroke-width="2"/>`;
+    h += `<g class="glyph"><circle r="14" fill="${P.chance}" stroke="${P.chanceStroke}" stroke-width="2"/>`;
+    const C = 2 * Math.PI * 8; let acc = 0; const col = sColor(it.oi, P); const ops = [1, .55, .3, .18, .1];
+    ks.forEach((k, i) => { const p = Math.max(0, s.pv[k] ?? 0); if (p > 0) h += `<circle r="8" fill="none" stroke="${col}" stroke-opacity="${ops[Math.min(i, 4)]}" stroke-width="5" stroke-dasharray="${(p * C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-acc * C).toFixed(2)}" transform="rotate(-90)"/>`; acc += p; });
+    h += `</g>`;
+  } else {
+    if (o.live) h += `<circle class="ring" cx="7" r="15" fill="none" stroke="${P.focus}" stroke-width="2"/>`;
+    h += `<g class="glyph"><path d="M0,0 L14,-9 L14,9 Z" fill="${P.end}" stroke="${P.end}" stroke-width="1.5" stroke-linejoin="round"/></g>`;
+    if (o.labels) {
+      const txt = fmt(s.total[id], c); const w = Math.max(70, txt.length * 8.1 + 26);
+      h += `<rect x="24" y="-16" width="${w}" height="32" rx="16" fill="${on ? P.goldSoft : P.surface}" stroke="${on ? P.gold : P.line}" stroke-width="${on ? 1.5 : 1}"/>`;
+      h += `<text x="${24 + w / 2}" y="5" text-anchor="middle" font-size="14.5" font-weight="700" fill="${on ? P.goldInk : P.ink}" font-family="${F.c}">${esc(txt)}</text>`;
+      if ((s.pathP[id] ?? 1) < 0.99995) h += `<text x="${24 + w / 2}" y="33" text-anchor="middle" font-size="11.5" fill="${P.ink3}" font-family="${F.c}">${pct(s.pathP[id])} chance</text>`;
+    } else {
+      h += `<rect x="22" y="-9" width="46" height="18" rx="9" fill="${on ? P.goldSoft : P.surface}" stroke="${on ? P.gold : P.line}" stroke-width="2"/>`;
+    }
+  }
+  if (o.labels && n.type !== 'end' && ks.length) {
+    const t = `EMV ${fmt(s.ev[id], c)}`; const w = t.length * 7 + 16;
+    if (isRoot) { const v = fmt(s.ev[id], c); const rw = Math.max(54, v.length * 7.6 + 16); h += `<rect x="${-rw / 2}" y="27" width="${rw}" height="38" rx="8" fill="${P.tag}"/><text x="0" y="42" text-anchor="middle" font-size="10.5" font-weight="600" fill="${P.ink3}" font-family="${F.c}">EMV</text><text x="0" y="58" text-anchor="middle" font-size="13.5" font-weight="700" fill="${P.tagInk}" font-family="${F.c}">${esc(v)}</text>`; }
+    else h += `<rect x="${-18 - w}" y="-49" width="${w}" height="21" rx="6" fill="${P.tag}"/><text x="${-18 - w / 2}" y="-34.5" text-anchor="middle" font-size="12" font-weight="600" fill="${P.tagInk}" font-family="${F.c}">${esc(t)}</text>`;
+  }
+  return h;
+}
+function ensureTreeLayers() {
+  if (A.tg) return;
+  const svg = $('#tree');
+  svg.innerHTML = `<g class="L-title"></g><g class="L-hl"></g><g class="L-edges"></g><g class="L-nodes"></g>`;
+  A.tg = { nodes: new Map(), edges: new Map(), hl: new Map(), pos: new Map() };
+}
+function renderTree() {
+  const m = M(), s = A.sol; LM = m;
+  const L = layoutTree(m); const P = pal(); const svg = $('#tree');
+  ensureTreeLayers();
+  const sig = Object.keys(s.onPath).sort().join(',');
+  const sigChanged = sig !== A.bestSig; A.bestSig = sig;
+  svg.querySelector('.L-title').innerHTML = `<text x="${T.PADL}" y="34" font-size="15" font-weight="600" fill="${P.ink}" font-family="${F.s}">${esc(trunc(m.title || 'Untitled decision', L.W - 80, 15, 0.56))}</text>`;
+  const seen = new Set(); const layN = svg.querySelector('.L-nodes'), layE = svg.querySelector('.L-edges'), layH = svg.querySelector('.L-hl');
+  const raf2 = f => requestAnimationFrame(() => requestAnimationFrame(f));
+  L.items.forEach(it => {
+    seen.add(it.id);
+    let g = A.tg.nodes.get(it.id); const isNew = !g;
+    if (isNew) {
+      g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'tn'); g.dataset.id = it.id; g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
+      layN.appendChild(g); A.tg.nodes.set(it.id, g);
+      const from = it.parent ? (A.tg.pos.get(it.parent.id) || it.parent) : it;
+      g.style.transform = `translate(${from.x}px,${from.y}px)`; g.style.opacity = '0';
+    }
+    g.innerHTML = nodeInner(it, s, m, P, { labels: true, live: true });
+    g.setAttribute('aria-label', label(m, it.id, s.par));
+    g.classList.toggle('dim', !!s.dim[it.id]); g.classList.toggle('is-focus', A.focusId === it.id);
+    const tgt = `translate(${it.x}px,${it.y}px)`;
+    if (isNew) raf2(() => { g.style.transform = tgt; g.style.opacity = ''; }); else g.style.transform = tgt;
+    if (it.parent) {
+      const d = edgeD(it.parent, it); let e = A.tg.edges.get(it.id);
+      if (!e) {
+        e = document.createElementNS(NS, 'path'); e.setAttribute('class', 'edge'); layE.appendChild(e); A.tg.edges.set(it.id, e);
+        const pp = A.tg.pos.get(it.parent.id); const d0 = edge0(pp ? { ...it.parent, x: pp.x, y: pp.y } : it.parent);
+        e.setAttribute('d', d0); e.style.d = `path("${d0}")`;
+        raf2(() => { e.setAttribute('d', d); e.style.d = `path("${d}")`; });
+      } else { e.setAttribute('d', d); e.style.d = `path("${d}")`; }
+      e.setAttribute('stroke', s.onPath[it.id] ? P.ink : P.edge); e.setAttribute('stroke-width', s.onPath[it.id] ? 2.25 : 1.6);
+      e.classList.toggle('dim', !!s.dim[it.id]);
+      let h = A.tg.hl.get(it.id);
+      if (s.onPath[it.id]) {
+        const fresh = !h;
+        if (!h) { h = document.createElementNS(NS, 'path'); h.setAttribute('class', 'hl'); h.setAttribute('pathLength', '1'); layH.appendChild(h); A.tg.hl.set(it.id, h); }
+        h.setAttribute('d', d); h.style.d = `path("${d}")`; h.setAttribute('stroke', P.goldBand); h.setAttribute('stroke-width', '13');
+        if ((sigChanged || fresh) && !reduced()) { h.classList.remove('draw'); void h.getBoundingClientRect(); h.style.animationDelay = ((it.d - 1) * 0.16) + 's'; h.classList.add('draw'); }
+      } else if (h) { h.remove(); A.tg.hl.delete(it.id); }
+    }
+  });
+  for (const [id, g] of A.tg.nodes) if (!seen.has(id)) {
+    g.style.opacity = '0'; setTimeout(() => g.remove(), 380); A.tg.nodes.delete(id);
+    const e = A.tg.edges.get(id); if (e) { e.style.opacity = '0'; setTimeout(() => e.remove(), 380); A.tg.edges.delete(id); }
+    const h = A.tg.hl.get(id); if (h) { h.remove(); A.tg.hl.delete(id); }
+  }
+  A.tg.pos = new Map(L.items.map(it => [it.id, { x: it.x, y: it.y }]));
+  svg.setAttribute('viewBox', `0 0 ${L.W} ${L.H}`); A.treeW = L.W; A.treeH = L.H;
+  applyZoom();
+  $('#legend').innerHTML = legendHTML(P);
+}
+function legendHTML(P) {
+  const sv = inner => `<svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden="true">${inner}</svg>`;
+  return `<span>${sv(`<rect x="-6.5" y="-6.5" width="13" height="13" rx="3" fill="${P.dec}"/>`)}Decision</span>
+    <span>${sv(`<circle r="6.5" fill="${P.chance}" stroke="${P.chanceStroke}" stroke-width="1.8"/>`)}Uncertainty</span>
+    <span>${sv(`<path d="M-6,0 L5,-6.5 L5,6.5Z" fill="${P.end}"/>`)}Result</span>
+    <span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M3,9 H23" stroke="${P.goldBand}" stroke-width="10" stroke-linecap="round"/><path d="M3,9 H23" stroke="${P.ink}" stroke-width="2"/></svg>Recommended path</span>
+    <span><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M1,9 H21" stroke="${P.edge}" stroke-width="1.6"/><path d="M6,15 L10,3 M11,15 L15,3" stroke="${P.ink2}" stroke-width="2" stroke-linecap="round"/></svg>Not chosen</span>`;
+}
+function applyZoom() {
+  const svg = $('#tree'), st = $('#stage'); if (!A.treeW) return;
+  const avail = Math.max(200, st.clientWidth - 4); const maxed = document.body.classList.contains('tree-max');
+  let z = A.zoom === 'fit' ? (maxed ? Math.min(1.7, avail / A.treeW, (st.clientHeight - 8) / A.treeH) : Math.min(1, avail / A.treeW)) : A.zoom;
+  z = Math.max(A.zoom === 'fit' ? (innerWidth < 700 ? 0.5 : 0.62) : 0.3, Math.min(2.5, z)); A.zv = z;
+  svg.setAttribute('width', Math.round(A.treeW * z)); svg.setAttribute('height', Math.round(A.treeH * z));
+  $('#zoomLbl').textContent = (A.zoom === 'fit' ? 'Fit ' : '') + Math.round(z * 100) + '%';
+}
+/* static tree for exports */
+function treeSVG(m, s, o = {}) {
+  LM = m; const P = PAL[o.dark ? 'dark' : 'light']; const L = layoutTree(m); const labels = o.labels !== false;
+  let hls = '', edges = '', nodes = '';
+  L.items.forEach(it => {
+    if (it.parent) {
+      const d = edgeD(it.parent, it);
+      if (s.onPath[it.id]) hls += `<path d="${d}" fill="none" stroke="${P.goldBand}" stroke-width="${labels ? 13 : 30}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      edges += `<path d="${d}" fill="none" stroke="${s.onPath[it.id] ? P.ink : P.edge}" stroke-width="${labels ? (s.onPath[it.id] ? 2.25 : 1.6) : (s.onPath[it.id] ? 6 : 4.5)}" stroke-linecap="round"${s.dim[it.id] ? ' opacity="0.36"' : ''}/>`;
+    }
+    const sc = labels ? '' : ' scale(2.1)';
+    nodes += `<g transform="translate(${it.x},${it.y})${sc}"${s.dim[it.id] ? ' opacity="0.36"' : ''}>${nodeInner(it, s, m, P, { labels })}</g>`;
+  });
+  const withTitle = labels && o.title !== false;
+  const title = withTitle ? `<text x="${T.PADL}" y="34" font-size="15" font-weight="600" fill="${P.ink}" font-family="${F.s}">${esc(trunc(m.title || 'Untitled decision', L.W - 80, 15, 0.56))}</text>` : '';
+  const inner = `${title}<g>${hls}</g><g>${edges}</g><g>${nodes}</g>`;
+  let vx, vy, vw, vh;
+  if (!labels) { const xs = L.items.map(i => i.x), ys = L.items.map(i => i.y); vx = Math.min(...xs) - 50; vy = Math.min(...ys) - 45; vw = Math.max(...xs) + 170 - vx; vh = Math.max(...ys) + 45 - vy; }
+  else {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; const c = m.currency ?? '$';
+    L.items.forEach(it => {
+      const leaf = !kidsOf(m, it.n).length; let r = it.x + 24;
+      if (leaf && it.n.type === 'end') r = it.x + 24 + Math.max(70, fmt(s.total[it.id], c).length * 8.1 + 26) + 4; else if (leaf) r = it.x + 130;
+      x1 = Math.max(x1, r); x0 = Math.min(x0, it.parent ? it.x - T.LEAD - 30 : it.x - 46);
+      y0 = Math.min(y0, it.y - (it.n.type === 'end' ? 28 : 56)); y1 = Math.max(y1, it.y + (it.parent ? 40 : 70));
+    });
+    if (withTitle) { vx = 0; vy = 0; vw = x1 + 28; vh = y1 + 24; }
+    else { const pd = 14; vx = x0 - pd; vy = y0 - pd; vw = x1 - x0 + 2 * pd; vh = y1 - y0 + 2 * pd; }
+  }
+  const vb = `${vx} ${vy} ${vw} ${vh}`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${Math.round(vw)}" height="${Math.round(vh)}" preserveAspectRatio="xMidYMid meet">${o.css ? `<style>${o.css}</style>` : ''}${o.bg ? `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="${P.surface}"/>` : ''}${inner}</svg>`;
+  return { W: Math.round(vw), H: Math.round(vh), inner, svg, vb };
+}
+
+/* stage interactions */
+const stage = $('#stage');
+$('#tree').addEventListener('click', e => { const g = e.target.closest('.tn'); if (g && !A.dragMoved) reveal(g.dataset.id); });
+$('#tree').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const g = e.target.closest('.tn'); if (g) { e.preventDefault(); reveal(g.dataset.id); } } });
+$('#tree').addEventListener('mousemove', e => {
+  const g = e.target.closest('.tn'); if (!g) { hideTip(); return; }
+  showTip(nodeTip(g.dataset.id), e.clientX, e.clientY);
+});
+$('#tree').addEventListener('mouseleave', hideTip);
+function nodeTip(id) {
+  const m = M(), s = A.sol, n = m.nodes[id], c = m.currency ?? '$'; if (!n) return '';
+  const ks = kidsOf(m, n); const nm = esc(id === m.root ? (m.title || 'The decision') : label(m, id, s.par));
+  if (n.type === 'end' || !ks.length) {
+    return `<b>${nm}</b><br>Total ${fmt(s.total[id] ?? 0, c)}<br>${pct(s.pathP[id] ?? 0)} chance of ending here${s.dim[id] ? '<br>Not on the recommended path' : ''}<br><span style="opacity:.7">Click to edit</span>`;
+  }
+  if (n.type === 'chance') return `<b>${esc(n.q || label(m, id, s.par))}</b><br>EMV ${fmt(s.ev[id], c)}<br>${ks.map(k => `${esc(label(m, k, s.par))}: ${pct(s.pv[k] ?? 0)}`).join('<br>')}<br><span style="opacity:.7">Click to edit</span>`;
+  return `<b>${id === m.root ? nm : esc(n.q || label(m, id, s.par))}</b><br>EMV ${fmt(s.ev[id], c)}<br>Best: ${esc(label(m, s.best[id], s.par))}<br><span style="opacity:.7">Click to edit</span>`;
+}
+(() => { let sx, sy, sl, stp, down = false;
+  stage.addEventListener('pointerdown', e => { if (e.button !== 0 || e.target.closest('.tn')) return; down = true; A.dragMoved = false; sx = e.clientX; sy = e.clientY; sl = stage.scrollLeft; stp = stage.scrollTop; });
+  window.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 4) { A.dragMoved = true; stage.classList.add('dragging'); } stage.scrollLeft = sl - dx; stage.scrollTop = stp - dy; });
+  window.addEventListener('pointerup', () => { down = false; stage.classList.remove('dragging'); setTimeout(() => A.dragMoved = false, 0); });
+  stage.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); A.zoom = Math.max(0.3, Math.min(2.5, A.zv * (e.deltaY < 0 ? 1.1 : 0.9))); applyZoom(); }, { passive: false });
+})();
+addEventListener('resize', () => { if (document.body.dataset.view === 'editor') applyZoom(); });
+
+/* thumbnails */
+function thumbSVG(m, s) {
+  const t = treeSVG(m, s, { labels: false });
+  return `<svg viewBox="${t.vb}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${t.inner}</svg>`;
+}
+
+/* ---------- results ---------- */
+function renderResults() { renderHero(); renderTree(); renderDetails(); updUndo(); }
+function renderHero() {
+  const m = M(), s = A.sol, c = m.currency ?? '$', cm = s.cm;
+  const { st, b, nx, tie } = ranked(m, s);
+  const kick = `<div class="hero-k">${I.checkC}Recommendation</div>`;
+  let main;
+  if (!st.length) main = `${kick}<h2>Add an option to get an answer</h2><p>Each option needs a cost or value. The best one shows up here as you type.</p>`;
+  else {
+    const h2 = tie ? `It’s a tie: <span class="mark">${esc(b.name)}</span> and <span class="mark">${esc(nx.name)}</span>` : `Go with <span class="mark">${esc(b.name)}</span>`;
+    let p = `${cm ? 'Expected cost' : 'Expected value'} <b>${fmt(b.ev, c)}</b>.`;
+    if (nx && !tie) p += ` That’s <b>${fmt(Math.abs(nx.ev - b.ev), c)} ${cm ? 'less' : 'more'}</b> than “${esc(nx.name)}”, the next best option.`;
+    if (tie) p += ' Compare the worst cases to break the tie.';
+    if (st.length === 1) p += ' Add another option to compare.';
+    main = `${kick}<h2>${h2}</h2><p>${p}</p>
+      <div class="hero-stats">
+        <div class="stat"><small>Best case</small><b>${fmt(b.best, c)}</b></div>
+        <div class="stat"><small>Worst case</small><b>${fmt(b.worst, c)}</b></div>
+        <div class="stat"><small>Chance of worst case</small><b>${pct(b.pWorst)}</b></div>
+      </div>`;
+  }
+  const iss = s.issues;
+  if (iss.length) {
+    const f = iss[0];
+    main += `<div class="hero-issues">${I.alert}<span>${iss.length === 1 ? 'One thing to fix' : iss.length + ' things to fix'} before you rely on this answer: <button data-act="goto" data-id="${f.id}" data-f="${f.f || ''}">${esc(f.msg)}</button>${iss.length > 1 ? ` and ${plural(iss.length - 1, 'more')}.` : ''}</span></div>`;
+  }
+  $('#hero').innerHTML = `<div>${main}</div>${st.length ? `<div class="bars"><div class="bars-h">${cm ? 'Expected cost' : 'Expected value'} by option</div>${barsHTML(st, c)}</div>` : ''}`;
+}
+function barsHTML(st, c) {
+  const vals = st.map(o => o.ev); const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); const span = (hi - lo) || 1;
+  const z = (0 - lo) / span * 100;
+  return st.map(o => {
+    const v = (o.ev - lo) / span * 100; const left = Math.min(z, v), width = Math.max(Math.abs(v - z), 0.9);
+    return `<div class="bar-row ${o.isBest ? 'best' : ''}" data-tipbar="${o.id}">
+      <div class="bar-top"><span class="bar-name"><span class="sw" style="--c:${PAL.dark.series[o.i] || PAL.dark.ink3}"></span><span class="t">${esc(o.name)}</span>${o.isBest ? `<span class="bchip">${I.check}Best</span>` : ''}</span><span class="bar-val">${fmt(o.ev, c)}</span></div>
+      <div class="bar-track">${lo < 0 ? `<span class="bar-zero" style="left:${z}%"></span>` : ''}<div class="bar-fill" style="left:${left}%;width:${width}%;--c:${PAL.dark.series[o.i] || PAL.dark.ink3}"></div></div>
+      <div class="bar-range">${Math.abs(o.best - o.worst) < 1e-6 ? `Always ${fmt(o.ev, c)}, no uncertainty` : `Ranges from ${fmt(Math.min(o.best, o.worst), c)} to ${fmt(Math.max(o.best, o.worst), c)}`}</div></div>`;
+  }).join('');
+}
+$('#hero').addEventListener('mousemove', e => {
+  const r = e.target.closest('[data-tipbar]'); if (!r) { hideTip(); return; }
+  const m = M(), s = A.sol, c = m.currency ?? '$'; const o = optionStats(m, s).find(x => x.id === r.dataset.tipbar); if (!o) return;
+  showTip(`<b>${esc(o.name)}</b><br>${s.cm ? 'Expected cost' : 'Expected value'} ${fmtFull(o.ev, c)}<br>Best case ${fmt(o.best, c)}, worst case ${fmt(o.worst, c)}<br>Chance of worst case ${pct(o.pWorst)}${o.upfront ? `<br>Includes ${fmt(o.upfront, c)} upfront` : ''}`, e.clientX, e.clientY);
+});
+$('#hero').addEventListener('mouseleave', hideTip);
+
+function renderDetails() {
+  $$('#detCard .tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === A.dtab));
+  const el = $('#detBody'); const m = M(), s = A.sol, c = m.currency ?? '$';
+  if (A.dtab === 'calc') {
+    const steps = calcSteps(m, s);
+    el.innerHTML = `<div class="tab-tools"><p class="tab-intro" style="margin:0">Expected monetary value (EMV) multiplies each outcome by its likelihood and adds them up. The tree is solved from the right-hand side back to the decision.</p><button class="btn" data-act="copy-calc">${I.copy}Copy steps</button></div>
+      ${steps.length ? `<ol class="calc">${steps.map(st => `<li class="${st.final ? 'final' : ''}"><div><div class="t">${esc(st.title)}${st.where ? ` <span style="font-weight:400;color:var(--ink-3)">(${esc(st.where)})</span>` : ''}</div><div class="f">${st.html}</div><span class="res">${esc(st.res)}</span></div></li>`).join('')}</ol>` : '<p class="empty">Add options and outcomes to see the calculation.</p>'}`;
+  } else if (A.dtab === 'paths') {
+    const ps = allPaths(m, s); const st = optionStats(m, s);
+    el.innerHTML = `<div class="tab-tools"><p class="tab-intro" style="margin:0">Every way this could play out. Likelihood is the chance of each path once you pick the option. Weighted results add up to the option’s EMV.</p><button class="btn" data-act="exp-csv">${I.table}Download CSV</button></div>
+      <div class="tbl-wrap"><table class="paths"><thead><tr><th>Path</th><th class="r">Likelihood</th><th class="r">${s.cm ? 'Total cost' : 'Total value'}</th><th class="r">Weighted</th></tr></thead><tbody>
+      ${st.map(o => {
+        const rows = ps.filter(p => p.opt === o.id);
+        return `<tr class="grp"><td><span class="sw" style="--c:${sColor(o.i)};display:inline-block;margin-right:8px"></span>${esc(o.name)}${o.isBest ? ` <span class="badge rec" style="margin-left:6px">${I.check}Recommended</span>` : ''}</td><td class="r"></td><td class="r"></td><td class="r">EMV ${fmt(o.ev, c)}</td></tr>` +
+          rows.map(p => `<tr class="${p.pol ? '' : 'off'}"><td><span class="route">${p.route.slice(1).map((r, i, a) => i === a.length - 1 ? `<b>${esc(r)}</b>` : esc(r)).join(' › ') || `<b>${esc(p.route[0])}</b>`}</span>${p.pol ? '' : '<span class="tag-off">not chosen</span>'}</td><td class="r">${pct(p.p)}</td><td class="r">${fmt(p.total, c)}</td><td class="r">${p.pol ? fmt(p.p * p.total, c) : '–'}</td></tr>`).join('');
+      }).join('')}</tbody></table></div>`;
+  } else renderWhatIf(el);
+}
+
+/* ---------- what-if ---------- */
+function wiCandidates(m, s) {
+  const out = [];
+  const rec = (id, opt) => { const n = m.nodes[id]; const ks = kidsOf(m, n); if (n.type === 'chance') ks.forEach((k, i) => out.push({ c: id, k, i, opt })); ks.forEach(k => rec(k, opt)); };
+  kidsOf(m, m.nodes[m.root]).forEach(k => rec(k, k));
+  return out;
+}
+function wiGroup(m, s, cand) {
+  const n = m.nodes[cand.c]; const q = (n.q || '').trim().toLowerCase(); if (!q) return [cand.c];
+  const len = kidsOf(m, n).length; const out = [];
+  for (const id in m.nodes) { const x = m.nodes[id]; if (x.type === 'chance' && (x.q || '').trim().toLowerCase() === q && kidsOf(m, x).length === len && id in s.ev && !(s.par[id] === undefined && id !== m.root)) out.push(id); }
+  return out.length ? out : [cand.c];
+}
+function wiCurve(m, cand, group) {
+  const base = {};
+  group.forEach(g => base[g] = kidsOf(m, m.nodes[g]).map(k => { const r = prob(m.nodes[k].prob); return r.ok && !r.empty ? r.v : 0; }));
+  const rootKids = kidsOf(m, m.nodes[m.root]);
+  const at = q => {
+    const ov = {};
+    group.forEach(g => { const ks = kidsOf(m, m.nodes[g]); const b = base[g]; const rest = 1 - b[cand.i];
+      ks.forEach((k, j) => ov[k] = j === cand.i ? q : (rest > 1e-9 ? b[j] / rest * (1 - q) : (1 - q) / Math.max(1, ks.length - 1))); });
+    const r = solve(m, ov); return { vals: rootKids.map(k => r.adj[k]), best: r.best[m.root] };
+  };
+  const pts = []; for (let i = 0; i <= 100; i++) { const q = i / 100; pts.push({ q, ...at(q) }); }
+  const bes = [];
+  for (let i = 1; i < pts.length; i++) if (pts[i].best !== pts[i - 1].best) {
+    let a = pts[i - 1].q, b = pts[i].q; const ba = pts[i - 1].best;
+    for (let t = 0; t < 32; t++) { const mid = (a + b) / 2; if (at(mid).best === ba) a = mid; else b = mid; }
+    bes.push({ q: (a + b) / 2, from: ba, to: pts[i].best });
+  }
+  return { pts, bes, rootKids };
+}
+function renderWhatIf(el) {
+  const m = M(), s = A.sol, c = m.currency ?? '$';
+  const cands = wiCandidates(m, s);
+  if (!cands.length || kidsOf(m, m.nodes[m.root]).length < 1) { el.innerHTML = `<p class="empty">Add an option with uncertain outcomes to test how sensitive the answer is to the odds.</p>`; return; }
+  let ci = A.wi && cands.findIndex(x => x.k === A.wi.k); if (ci == null || ci < 0) ci = cands.findIndex(x => (s.pv[x.k] ?? 0) > 0 && (s.pv[x.k] ?? 0) < 1 && x.i === kidsOf(m, m.nodes[x.c]).length - 1); if (ci < 0) ci = 0;
+  const cand = cands[ci];
+  const group = wiGroup(m, s, cand);
+  const sameNow = group.every(g => { const a = kidsOf(m, m.nodes[g]).map(k => s.pv[k] ?? 0), b = kidsOf(m, m.nodes[cand.c]).map(k => s.pv[k] ?? 0); return a.every((v, i) => Math.abs(v - b[i]) < 0.0005); });
+  if (!A.wi || A.wi.k !== cand.k) A.wi = { k: cand.k, linked: group.length > 1 && sameNow };
+  const linked = A.wi.linked && group.length > 1;
+  const used = linked ? group : [cand.c];
+  const { pts, bes, rootKids } = wiCurve(m, cand, used);
+  const at2 = q => { const v = wiCurve1(m, cand, used, q); let bi = 0; v.forEach((x, i) => { if (s.cm ? x < v[bi] - 1e-9 : x > v[bi] + 1e-9) bi = i; }); return rootKids[bi]; };
+  const now = s.pv[cand.k] ?? 0;
+  const oname = label(m, cand.k, s.par); const qname = m.nodes[cand.c].q || label(m, cand.c, s.par);
+  const W = 700, H = 300, mg = { l: 62, r: 196, t: 18, b: 38 }, pw = W - mg.l - mg.r, ph = H - mg.t - mg.b;
+  let lo = Infinity, hi = -Infinity; pts.forEach(p => p.vals.forEach(v => { lo = Math.min(lo, v); hi = Math.max(hi, v); }));
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const tk = niceTicks(lo, hi, 5); lo = Math.min(lo, tk[0]); hi = Math.max(hi, tk[tk.length - 1]);
+  const X = q => mg.l + q * pw, Y = v => mg.t + (1 - (v - lo) / (hi - lo)) * ph;
+  const P = pal();
+  let g = '';
+  tk.forEach(t => { g += `<line x1="${mg.l}" x2="${W - mg.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line-2)" stroke-width="1"/><text x="${mg.l - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="11.5" fill="var(--ink-3)">${esc(fmt(t, c))}</text>`; });
+  [0, .25, .5, .75, 1].forEach(q => { g += `<text x="${X(q)}" y="${H - mg.b + 18}" text-anchor="middle" font-size="11.5" fill="var(--ink-3)">${q * 100}%</text>`; });
+  g += `<line x1="${mg.l}" x2="${W - mg.r}" y1="${mg.t + ph}" y2="${mg.t + ph}" stroke="var(--line)" stroke-width="1"/>`;
+  g += `<text x="${mg.l + pw / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="var(--ink-2)">Chance of “${esc(trunc(oname, 260, 12))}”</text>`;
+  g += `<line x1="${X(now)}" x2="${X(now)}" y1="${mg.t}" y2="${mg.t + ph}" stroke="var(--ink-2)" stroke-width="1.2" stroke-dasharray="3 3"/><text x="${X(now) + (now > .85 ? -6 : 6)}" y="${mg.t + 11}" text-anchor="${now > .85 ? 'end' : 'start'}" font-size="11.5" font-weight="600" fill="var(--ink-2)">Now ${pct(now)}</text>`;
+  const labs = [];
+  rootKids.forEach((k, j) => {
+    const col = sColor(j, P);
+    g += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + X(p.q).toFixed(1) + ',' + Y(p.vals[j]).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    labs.push({ y: Y(pts[pts.length - 1].vals[j]), t: label(m, k, s.par), col });
+  });
+  labs.sort((a, b) => a.y - b.y); for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 16) labs[i].y = labs[i - 1].y + 16;
+  labs.forEach(l => { g += `<rect x="${W - mg.r + 10}" y="${l.y - 5}" width="10" height="10" rx="2.5" fill="${l.col}"/><text x="${W - mg.r + 26}" y="${l.y + 4}" font-size="12" fill="var(--ink)">${esc(trunc(l.t, mg.r - 30, 12, 0.5))}</text>`; });
+  bes.filter(b => b.q > 0.002 && b.q < 0.998).forEach(b => { const j = rootKids.indexOf(b.to); const v = at1(m, cand, used, b.q, j); g += `<circle cx="${X(b.q)}" cy="${Y(v)}" r="5" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><text x="${X(b.q)}" y="${Y(v) - 10}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">${pct(b.q)}</text>`; });
+  g += `<line class="wi-x" x1="0" x2="0" y1="${mg.t}" y2="${mg.t + ph}" stroke="var(--ink-3)" stroke-width="1" opacity="0"/><rect class="wi-hit" x="${mg.l}" y="${mg.t}" width="${pw}" height="${ph}" fill="transparent"/>`;
+  // statements
+  const edges = [0, ...bes.map(b => b.q), 1]; let segs = [];
+  for (let i = 0; i < edges.length - 1; i++) { const mid = (edges[i] + edges[i + 1]) / 2; const bi = at2(mid); segs.push({ a: edges[i], b: edges[i + 1], best: bi }); }
+  segs = segs.filter(sg => sg.b - sg.a > 0.002);
+  for (let i = 1; i < segs.length; i++) segs[i].a = segs[i - 1].b;
+  if (segs.length) { segs[0].a = 0; segs[segs.length - 1].b = 1; }
+  const merged = []; segs.forEach(sg => { const l = merged[merged.length - 1]; if (l && l.best === sg.best) l.b = sg.b; else merged.push({ ...sg }); }); segs = merged;
+  const curSeg = segs.find(sg => now >= sg.a - 1e-9 && now <= sg.b + 1e-9) || segs[0];
+  const bn = label(m, curSeg.best, s.par);
+  let head;
+  if (segs.length === 1) head = `“${esc(bn)}” is the best choice whatever the chance of “${esc(oname)}”.`;
+  else if (curSeg.a <= 1e-9) head = `“${esc(bn)}” stays the best choice as long as the chance of “${esc(oname)}” is below ${pct(curSeg.b)}.`;
+  else if (curSeg.b >= 1 - 1e-9) head = `“${esc(bn)}” stays the best choice as long as the chance of “${esc(oname)}” is above ${pct(curSeg.a)}.`;
+  else head = `“${esc(bn)}” stays the best choice while the chance of “${esc(oname)}” is between ${pct(curSeg.a)} and ${pct(curSeg.b)}.`;
+  el.innerHTML = `<div class="wi-top"><label for="wiSel">Uncertain outcome</label>
+      <select id="wiSel" class="select">${cands.map((x, i) => `<option value="${i}" ${i === ci ? 'selected' : ''}>${esc(label(m, x.opt, s.par))} › ${esc(m.nodes[x.c].q || label(m, x.c, s.par))} › ${esc(label(m, x.k, s.par))} (now ${pct(s.pv[x.k] ?? 0)})</option>`).join('')}</select>
+      ${group.length > 1 ? `<label class="check"><input type="checkbox" id="wiLink" ${linked ? 'checked' : ''}>Change it in all ${group.length} places that ask “${esc(trunc(qname, 200, 13))}”</label>` : ''}</div>
+    <svg class="wi-chart" viewBox="0 0 ${W} ${H}" font-family="${F.s}" role="img" aria-label="Expected result of each option as the likelihood changes">${g}</svg>
+    <p class="wi-head">${head}</p>
+    <ul class="wi-list">${segs.map(sg => `<li><span class="rng">${pct(sg.a)} to ${pct(sg.b)}</span><span class="sw" style="--c:${sColor(rootKids.indexOf(sg.best))}"></span>${esc(label(m, sg.best, s.par))} is best</li>`).join('')}</ul>`;
+  $('#wiSel').onchange = e => { A.wi = { k: cands[+e.target.value].k }; renderDetails(); };
+  const lk = $('#wiLink'); if (lk) lk.onchange = e => { A.wi.linked = e.target.checked; renderDetails(); };
+  const svg = el.querySelector('.wi-chart'); const hit = svg.querySelector('.wi-hit'), xl = svg.querySelector('.wi-x');
+  hit.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect(); const sx = (e.clientX - r.left) / r.width * W; const q = Math.max(0, Math.min(1, (sx - mg.l) / pw)); const p = pts[Math.round(q * 100)];
+    xl.setAttribute('x1', X(p.q)); xl.setAttribute('x2', X(p.q)); xl.setAttribute('opacity', 1);
+    showTip(`<b>Chance of “${esc(oname)}”: ${pct(p.q)}</b><br>${rootKids.map((k, j) => `${esc(label(m, k, s.par))}: ${fmt(p.vals[j], c)}${p.best === k ? ' (best)' : ''}`).join('<br>')}`, e.clientX, e.clientY);
+  });
+  hit.addEventListener('mouseleave', () => { xl.setAttribute('opacity', 0); hideTip(); });
+}
+function at1(m, cand, used, q, j) { const r = wiCurve1(m, cand, used, q); return r[j]; }
+function wiCurve1(m, cand, group, q) {
+  const ov = {};
+  group.forEach(g => { const ks = kidsOf(m, m.nodes[g]); const b = ks.map(k => { const r = prob(m.nodes[k].prob); return r.ok && !r.empty ? r.v : 0; }); const rest = 1 - b[cand.i];
+    ks.forEach((k, jj) => ov[k] = jj === cand.i ? q : (rest > 1e-9 ? b[jj] / rest * (1 - q) : (1 - q) / Math.max(1, ks.length - 1))); });
+  const r = solve(m, ov); return kidsOf(m, m.nodes[m.root]).map(k => r.adj[k]);
+}
+function niceTicks(lo, hi, n) {
+  const span = hi - lo; const step0 = span / Math.max(1, n - 1); const mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => x >= step0) || 10 * mag;
+  const out = []; for (let v = Math.floor(lo / step) * step; v <= hi + step * 0.001; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+
+/* ---------- exports ---------- */
+let fontCache = null;
+async function fontCSS() {
+  if (fontCache !== null) return fontCache;
+  try {
+    const css = await (await fetch(FONT_URL)).text();
+    let out = '';
+    for (const block of css.split('/*')) {
+      if (!block.trim().startsWith('latin */')) continue;
+      const face = block.slice(block.indexOf('@font-face'));
+      const mm = /url\((https:[^)]+?)\)/.exec(face); if (!mm) continue;
+      const buf = await (await fetch(mm[1])).arrayBuffer();
+      out += face.replace(mm[1], 'data:font/woff2;base64,' + abToB64(buf));
+    }
+    fontCache = out;
+  } catch (e) { fontCache = ''; }
+  return fontCache;
+}
+function abToB64(buf) { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function svgToPng(svg, w, h, scale = 2) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => { const cv = document.createElement('canvas'); cv.width = Math.round(w * scale); cv.height = Math.round(h * scale); const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, cv.width, cv.height); res(cv.toDataURL('image/png')); };
+    img.onerror = () => rej(new Error('render failed'));
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+function dataURLBlob(d) { const [h, b] = d.split(','); const bin = atob(b); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: /:(.*?);/.exec(h)[1] }); }
+const DLCAP = (window.claude && typeof window.claude.use === 'function') ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : Promise.resolve(null);
+async function download(name, data, type) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type });
+  const cap = await DLCAP;
+  if (cap) {
+    try { await cap.save({ filename: name, data: blob }); return true; }
+    catch (e) { if (!e || e.code !== 'declined') toast(e && e.code === 'rate_limited' ? 'Another download is waiting for you to confirm it' : 'This view can’t save files. Open the app in a browser tab to download'); return false; }
+  }
+  const url = URL.createObjectURL(blob); const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener'; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+  return true;
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove(); return ok;
+  }
+}
+async function treePng(m, s, scale = 2, opts = {}) {
+  const css = await fontCSS(); const t = treeSVG(m, s, { labels: true, css, bg: !opts.clear, title: !opts.noTitle });
+  return { png: await svgToPng(t.svg, t.W, t.H, scale), W: t.W, H: t.H };
+}
+function slideSVG(m, s, css) {
+  const P = PAL.light, c = m.currency ?? '$', cm = s.cm; const { st, b, nx, tie } = ranked(m, s);
+  const tr = treeSVG(m, s, { labels: true, title: false });
+  const ink = '#0E1A2B', ink2 = '#425169', ink3 = '#6B7A90';
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="${F.s}">${css ? `<style>${css}</style>` : ''}<rect width="1920" height="1080" fill="#FFFFFF"/><rect width="1920" height="12" fill="${P.gold}"/>`;
+  const tl = wrap(m.title || 'Untitled decision', 52, 2);
+  tl.forEach((l, i) => o += `<text x="88" y="${120 + i * 62}" font-size="52" font-weight="700" fill="${ink}" letter-spacing="-1">${esc(l)}</text>`);
+  const subY = 120 + (tl.length - 1) * 62 + 48;
+  o += `<text x="90" y="${subY}" font-size="24" fill="${ink3}">Decision tree analysis using expected monetary value (EMV). ${cm ? 'Lowest expected cost wins.' : 'Highest expected value wins.'}</text>`;
+  const TY = subY + 46, TH = 1080 - TY - 110, TX = 70, TW = 1110;
+  o += `<rect x="${TX - 10}" y="${TY - 10}" width="${TW + 20}" height="${TH + 20}" rx="26" fill="#F5F7FB"/>`;
+  o += `<svg x="${TX + 16}" y="${TY + 16}" width="${TW - 32}" height="${TH - 32}" viewBox="${tr.vb}" preserveAspectRatio="xMidYMid meet">${tr.inner}</svg>`;
+  const RX = 1236, RW = 604; let y = TY - 10;
+  if (b) {
+    const nl = wrap(tie ? `${b.name} or ${nx.name}` : b.name, 24, 3);
+    const ph = 150 + nl.length * 50 + (nx && !tie ? 40 : 0);
+    o += `<rect x="${RX}" y="${y}" width="${RW}" height="${ph}" rx="26" fill="#0E1A2B"/>`;
+    o += `<text x="${RX + 40}" y="${y + 54}" font-size="22" font-weight="500" fill="#A3B1C6">${tie ? 'It’s a tie' : 'Recommendation'}</text>`;
+    nl.forEach((l, i) => o += `<text x="${RX + 40}" y="${y + 108 + i * 50}" font-size="42" font-weight="700" fill="#F2B705" letter-spacing="-0.5">${esc(l)}</text>`);
+    let yy = y + 108 + (nl.length - 1) * 50 + 52;
+    o += `<text x="${RX + 40}" y="${yy}" font-size="28" font-weight="600" fill="#F4F7FB">${cm ? 'Expected cost' : 'Expected value'} ${esc(fmt(b.ev, c))}</text>`;
+    if (nx && !tie) { yy += 40; o += `<text x="${RX + 40}" y="${yy}" font-size="22" fill="#A3B1C6">${esc(trunc(`${fmt(Math.abs(nx.ev - b.ev), c)} ${cm ? 'less' : 'more'} than ${nx.name}`, 520, 22, 0.5))}</text>`; }
+    y += ph + 44;
+    o += `<text x="${RX}" y="${y}" font-size="21" font-weight="600" fill="${ink2}">${cm ? 'Expected cost' : 'Expected value'} by option</text>`;
+    y += 18;
+    const vals = st.map(q => q.ev); const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), span = (hi - lo) || 1;
+    const rh = Math.min(64, Math.max(46, (1080 - 120 - y - 150) / Math.max(1, st.length)));
+    st.slice(0, 7).forEach((q, i) => {
+      const ry = y + 22 + i * rh;
+      o += `<rect x="${RX}" y="${ry - 10}" width="13" height="13" rx="3" fill="${P.series[q.i] || P.ink3}"/>`;
+      o += `<text x="${RX + 24}" y="${ry + 2}" font-size="20" font-weight="${q.isBest ? 700 : 500}" fill="${ink}">${esc(trunc(q.name, 400, 20, 0.52))}</text>`;
+      o += `<text x="${RX + RW}" y="${ry + 2}" text-anchor="end" font-size="20" font-weight="700" fill="${ink}">${esc(fmt(q.ev, c))}</text>`;
+      const z = (0 - lo) / span, v = (q.ev - lo) / span; const bx = RX + Math.min(z, v) * RW, bw = Math.max(4, Math.abs(v - z) * RW);
+      o += `<rect x="${RX}" y="${ry + 14}" width="${RW}" height="9" rx="4.5" fill="#E9EEF5"/><rect x="${bx}" y="${ry + 14}" width="${bw}" height="9" rx="4.5" fill="${P.series[q.i] || P.ink3}"/>`;
+    });
+    y += 22 + Math.min(7, st.length) * rh + 10;
+  }
+  if (m.notes && y < 1080 - 150) {
+    const lines = wrap(m.notes, 54, Math.max(1, Math.floor((1080 - 110 - y - 30) / 27)));
+    o += `<text x="${RX}" y="${y + 18}" font-size="19" font-weight="600" fill="${ink2}">Assumptions</text>`;
+    lines.forEach((l, i) => o += `<text x="${RX}" y="${y + 50 + i * 27}" font-size="18" fill="${ink2}">${esc(l)}</text>`);
+  }
+  o += `<line x1="88" x2="1832" y1="1010" y2="1010" stroke="#E6EBF1" stroke-width="2"/>`;
+  o += `<text x="88" y="1048" font-size="18" fill="${ink3}">EMV multiplies each outcome by its likelihood and adds the results, including upfront costs. Highlighted path: recommended. Struck branches: not chosen.</text>`;
+  o += `<text x="1832" y="1048" text-anchor="end" font-size="18" fill="${ink3}">${esc(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }))}</text>`;
+  return o + '</svg>';
+}
+async function slidePng() { const css = await fontCSS(); return svgToPng(slideSVG(M(), A.sol, css), 1920, 1080, 1); }
+function loadScript(src) {
+  return new Promise((res, rej) => { if (window.PptxGenJS) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load')); document.head.appendChild(s); });
+}
+async function exportPPTX() {
+  const m = M(), s = A.sol, c = m.currency ?? '$', cm = s.cm; const { st, b, nx, tie } = ranked(m, s);
+  await loadScript(PPTX_URL);
+  const pptx = new window.PptxGenJS(); pptx.layout = 'LAYOUT_WIDE'; pptx.title = m.title || 'Decision';
+  const sl = pptx.addSlide(); sl.background = { color: 'FFFFFF' };
+  sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.333, h: 0.08, fill: { color: 'F2B705' }, line: { color: 'F2B705' } });
+  sl.addText(m.title || 'Untitled decision', { x: 0.55, y: 0.3, w: 12.2, h: 0.75, fontFace: 'Arial', fontSize: 26, bold: true, color: '0E1A2B', valign: 'middle', fit: 'shrink' });
+  sl.addText(`Decision tree analysis using expected monetary value (EMV). ${cm ? 'Lowest expected cost wins.' : 'Highest expected value wins.'}`, { x: 0.55, y: 1.0, w: 12.2, h: 0.35, fontFace: 'Arial', fontSize: 12, color: '6B7A90' });
+  const tp = await treePng(m, s, 2.5, { noTitle: true, clear: true });
+  const bx = 0.45, by = 1.5, bw = 7.75, bh = 5.35; const r = Math.min(bw / tp.W, bh / tp.H); const iw = tp.W * r, ih = tp.H * r;
+  sl.addShape(pptx.ShapeType.roundRect, { x: bx - 0.05, y: by - 0.05, w: bw + 0.1, h: bh + 0.1, fill: { color: 'F5F7FB' }, line: { color: 'F5F7FB' }, rectRadius: 0.12 });
+  sl.addImage({ data: tp.png, x: bx + (bw - iw) / 2, y: by + (bh - ih) / 2, w: iw, h: ih });
+  const RX = 8.55, RW = 4.3;
+  if (b) {
+    sl.addShape(pptx.ShapeType.roundRect, { x: RX, y: 1.5, w: RW, h: 2.05, fill: { color: '0E1A2B' }, line: { color: '0E1A2B' }, rectRadius: 0.14 });
+    sl.addText([
+      { text: tie ? 'It’s a tie' : 'Recommendation', options: { fontSize: 11, color: 'A3B1C6', breakLine: true } },
+      { text: tie ? `${b.name} or ${nx.name}` : b.name, options: { fontSize: 20, bold: true, color: 'F2B705', breakLine: true } },
+      { text: `${cm ? 'Expected cost' : 'Expected value'} ${fmt(b.ev, c)}`, options: { fontSize: 14, bold: true, color: 'F4F7FB', breakLine: true } },
+      ...(nx && !tie ? [{ text: `${fmt(Math.abs(nx.ev - b.ev), c)} ${cm ? 'less' : 'more'} than ${nx.name}`, options: { fontSize: 11, color: 'A3B1C6' } }] : []),
+    ], { x: RX + 0.25, y: 1.6, w: RW - 0.5, h: 1.85, fontFace: 'Arial', valign: 'middle', paraSpaceAfter: 4, fit: 'shrink' });
+    const hdr = ['Option', cm ? 'Expected cost' : 'Expected value', 'Worst case'].map(t => ({ text: t, options: { bold: true, color: '425169', fill: { color: 'EEF2F7' } } }));
+    const rows = [hdr, ...st.map(q => [
+      { text: q.name, options: { bold: q.isBest, color: '0E1A2B' } },
+      { text: fmt(q.ev, c), options: { bold: q.isBest, align: 'right', color: '0E1A2B' } },
+      { text: fmt(q.worst, c), options: { align: 'right', color: '425169' } }])];
+    sl.addTable(rows, { x: RX, y: 3.75, w: RW, colW: [2.1, 1.15, 1.05], fontFace: 'Arial', fontSize: 10.5, border: { type: 'solid', pt: 0.5, color: 'D8DFE8' }, rowH: 0.32, valign: 'middle', autoPage: false });
+  }
+  if (m.notes) sl.addText([{ text: 'Assumptions', options: { bold: true, color: '425169', breakLine: true } }, { text: m.notes, options: { color: '425169' } }], { x: RX, y: 3.95 + (st.length + 1) * 0.34, w: RW, h: Math.max(0.6, 6.85 - (3.95 + (st.length + 1) * 0.34)), fontFace: 'Arial', fontSize: 9.5, valign: 'top', fit: 'shrink' });
+  sl.addText('EMV multiplies each outcome by its likelihood and adds the results, including upfront costs. Highlighted path: recommended. Struck branches: not chosen.', { x: 0.55, y: 7.0, w: 9.8, h: 0.3, fontFace: 'Arial', fontSize: 9, color: '6B7A90' });
+  sl.addText(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), { x: 10.4, y: 7.0, w: 2.45, h: 0.3, fontFace: 'Arial', fontSize: 9, color: '6B7A90', align: 'right' });
+  sl.addNotes('How the answer was calculated:\n' + calcSteps(m, s).map((x, i) => `${i + 1}. ${x.text}`).join('\n') + (m.notes ? `\n\nAssumptions: ${m.notes}` : ''));
+  const blob = await pptx.write({ outputType: 'blob' });
+  return download(fileName(m.title, 'pptx'), blob);
+}
+function summaryText(m, s) {
+  const c = m.currency ?? '$', cm = s.cm; const { st, b, nx, tie } = ranked(m, s);
+  const L = [`Decision: ${m.title || 'Untitled decision'}`];
+  if (b) {
+    L.push(tie ? `Result: a tie between ${b.name} and ${nx.name} (${cm ? 'expected cost' : 'expected value'} ${fmt(b.ev, c)} each).` :
+      `Recommendation: ${b.name}. ${cm ? 'Expected cost' : 'Expected value'} ${fmt(b.ev, c)}${nx ? `, which is ${fmt(Math.abs(nx.ev - b.ev), c)} ${cm ? 'less' : 'more'} than ${nx.name}` : ''}.`);
+    L.push('', `Options compared (${cm ? 'expected cost' : 'expected value'}, best case, worst case):`);
+    st.forEach(q => L.push(`- ${q.name}: ${fmt(q.ev, c)}, ${fmt(q.best, c)}, ${fmt(q.worst, c)}`));
+  }
+  L.push('', 'Method: expected monetary value (EMV). Each outcome is multiplied by its likelihood and the results are added, including upfront costs.');
+  if (m.notes) L.push('', `Assumptions: ${m.notes}`);
+  return L.join('\n');
+}
+function csvText(m, s) {
+  const c = m.currency ?? '$'; const q = v => `"${String(v).replace(/"/g, '""')}"`; const st = optionStats(m, s); const ps = allPaths(m, s);
+  const rows = [['Decision', m.title || 'Untitled decision'], ['Method', s.cm ? 'Lowest expected cost wins' : 'Highest expected value wins'], [],
+    ['Option', s.cm ? 'Expected cost' : 'Expected value', 'Best case', 'Worst case', 'Chance of worst case', 'Upfront cost', 'Recommended'],
+    ...st.map(o => [o.name, o.ev.toFixed(2), o.best.toFixed(2), o.worst.toFixed(2), (o.pWorst * 100).toFixed(2) + '%', o.upfront.toFixed(2), o.isBest ? 'Yes' : '']), [],
+    ['Option', 'Path', 'Likelihood', s.cm ? 'Total cost' : 'Total value', 'Weighted', 'On recommended policy'],
+    ...ps.map(p => [label(m, p.opt, s.par), p.route.slice(1).join(' > '), (p.p * 100).toFixed(2) + '%', p.total.toFixed(2), p.pol ? (p.p * p.total).toFixed(2) : '', p.pol ? 'Yes' : 'No'])];
+  return '﻿' + rows.map(r => r.map(q).join(',')).join('\r\n');
+}
+async function reportHTML(m, s) {
+  const css = await fontCSS(); const c = m.currency ?? '$', cm = s.cm; const { st, b, nx, tie } = ranked(m, s);
+  const tr = treeSVG(m, s, { labels: true, title: false }); const steps = calcSteps(m, s); const ps = allPaths(m, s);
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(m.title || 'Decision')}</title><style>${css}
+  body{font-family:${F.s};color:#0E1A2B;margin:0;padding:40px 48px;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
+  h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em} .sub{color:#6B7A90;margin:0 0 22px}
+  .rec{background:#0E1A2B;color:#F4F7FB;border-radius:14px;padding:18px 22px;margin-bottom:20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rec small{color:#A3B1C6;font-size:12px} .rec b.n{display:block;font-size:22px;color:#F2B705;margin:4px 0} .rec p{margin:0;color:#C9D3E3}
+  h2{font-size:15px;margin:26px 0 8px} table{width:100%;border-collapse:collapse} th{text-align:left;color:#6B7A90;font-weight:500;font-size:11.5px;border-bottom:1px solid #D8DFE8;padding:6px 8px} td{border-bottom:1px solid #E6EBF1;padding:6px 8px;vertical-align:top} .r{text-align:right;white-space:nowrap}
+  .tree{border:1px solid #E6EBF1;border-radius:12px;padding:10px;background:#F7F9FC;-webkit-print-color-adjust:exact;print-color-adjust:exact} .tree svg{width:100%;height:auto;max-height:620px}
+  ol{padding-left:20px} li{margin:0 0 8px} .muted{color:#6B7A90} footer{margin-top:28px;color:#6B7A90;font-size:11.5px;border-top:1px solid #E6EBF1;padding-top:10px}
+  @page{margin:14mm} @media print{body{padding:0}}</style></head><body>
+  <h1>${esc(m.title || 'Untitled decision')}</h1><p class="sub">Decision tree analysis using expected monetary value (EMV). ${cm ? 'Lowest expected cost wins.' : 'Highest expected value wins.'} Prepared ${esc(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }))}.</p>
+  ${b ? `<div class="rec"><small>${tie ? 'It’s a tie' : 'Recommendation'}</small><b class="n">${esc(tie ? `${b.name} or ${nx.name}` : b.name)}</b><p>${cm ? 'Expected cost' : 'Expected value'} ${fmt(b.ev, c)}${nx && !tie ? `, ${fmt(Math.abs(nx.ev - b.ev), c)} ${cm ? 'less' : 'more'} than ${esc(nx.name)}` : ''}. Best case ${fmt(b.best, c)}, worst case ${fmt(b.worst, c)}.</p></div>` : ''}
+  ${s.issues.length ? `<p style="color:#A24B05">Note: ${plural(s.issues.length, 'input')} still need attention: ${esc(s.issues.map(i => i.msg).join('; '))}.</p>` : ''}
+  <h2>Options compared</h2><table><thead><tr><th>Option</th><th class="r">${cm ? 'Expected cost' : 'Expected value'}</th><th class="r">Best case</th><th class="r">Worst case</th><th class="r">Chance of worst case</th></tr></thead><tbody>
+  ${st.map(o => `<tr><td>${o.isBest ? '<b>' : ''}${esc(o.name)}${o.isBest ? '</b> (recommended)' : ''}</td><td class="r">${fmt(o.ev, c)}</td><td class="r">${fmt(o.best, c)}</td><td class="r">${fmt(o.worst, c)}</td><td class="r">${pct(o.pWorst)}</td></tr>`).join('')}</tbody></table>
+  <h2>Decision tree</h2><div class="tree"><svg viewBox="${tr.vb}" xmlns="http://www.w3.org/2000/svg">${tr.inner}</svg></div>
+  <p class="muted">Squares are decisions, circles are uncertain outcomes and triangles are final results. The highlighted path is recommended; struck branches are not chosen.</p>
+  <h2>How it’s calculated</h2><ol>${steps.map(x => `<li><b>${esc(x.title)}</b>${x.where ? ` <span class="muted">(${esc(x.where)})</span>` : ''}<br>${x.html}<br><b>${esc(x.res)}</b></li>`).join('')}</ol>
+  <h2>Every path</h2><table><thead><tr><th>Option</th><th>Path</th><th class="r">Likelihood</th><th class="r">${cm ? 'Total cost' : 'Total value'}</th><th class="r">Weighted</th></tr></thead><tbody>
+  ${ps.map(p => `<tr${p.pol ? '' : ' class="muted"'}><td>${esc(label(m, p.opt, s.par))}</td><td>${esc(p.route.slice(1).join(' › '))}${p.pol ? '' : ' (not chosen)'}</td><td class="r">${pct(p.p)}</td><td class="r">${fmt(p.total, c)}</td><td class="r">${p.pol ? fmt(p.p * p.total, c) : '–'}</td></tr>`).join('')}</tbody></table>
+  ${m.notes ? `<h2>Notes and assumptions</h2><p>${esc(m.notes).replace(/\n/g, '<br>')}</p>` : ''}
+  <footer>Made with EMV Decision Tree.</footer>
+  <script>window.addEventListener('load',function(){setTimeout(function(){window.print()},500)})<\/script></body></html>`;
+}
+async function shareLink(m) {
+  const json = JSON.stringify({ app: 'emv-decision-tree', v: 1, model: m });
+  let enc;
+  try {
+    const cs = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    const buf = await new Response(cs).arrayBuffer(); enc = 'z' + abToB64(buf);
+  } catch (e) { enc = 'j' + btoa(unescape(encodeURIComponent(json))); }
+  enc = enc.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return location.href.split('#')[0] + '#share=' + enc;
+}
+async function readShare(enc) {
+  let s = enc.replace(/-/g, '+').replace(/_/g, '/'); const kind = s[0]; s = s.slice(1); while (s.length % 4) s += '=';
+  const bin = atob(s);
+  if (kind === 'j') return JSON.parse(decodeURIComponent(escape(bin)));
+  const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  const ds = new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return JSON.parse(await new Response(ds).text());
+}
+
+const EXPORTS = [
+  { sec: 'For a presentation', key: 'pptx', icon: I.slides, name: 'PowerPoint slide', desc: 'One editable slide with the tree, the answer and a comparison table. Speaker notes include the math.' },
+  { key: 'slide', icon: I.image, name: 'Slide as an image', desc: 'The same slide as a PNG (1920 × 1080) for Google Slides, Keynote or chat.' },
+  { sec: 'The diagram', key: 'png', icon: I.shapes, name: 'Diagram as PNG', desc: 'High-resolution picture of the tree.' },
+  { key: 'svg', icon: I.shapes, name: 'Diagram as SVG', desc: 'Vector file that stays sharp at any size.' },
+  { sec: 'Documents and data', key: 'report', icon: I.print, name: 'Report (print or save as PDF)', desc: 'Answer, comparison, tree, worked calculation and every path.' },
+  { key: 'csv', icon: I.table, name: 'Spreadsheet (CSV)', desc: 'Options and paths with raw numbers. Opens in Excel or Google Sheets.' },
+  { key: 'copy', icon: I.text, name: 'Copy summary text', desc: 'A short write-up to paste into an email, chat or doc.' },
+  { sec: 'Share and keep', key: 'link', icon: I.link, name: 'Copy a share link', desc: 'Anyone with the link can open a copy of this decision.' },
+  { key: 'json', icon: I.file, name: 'Save model file', desc: 'A .json file you can open here later or send to someone.' },
+];
+async function runExport(key, btn) {
+  const m = M(), s = A.sol; btn?.classList.add('busy');
+  try {
+    if (key === 'pptx') { if (await exportPPTX()) toast('PowerPoint slide downloaded'); }
+    else if (key === 'slide') { if (await download(fileName(m.title, 'png'), dataURLBlob(await slidePng()))) toast('Slide image downloaded'); }
+    else if (key === 'png') { const t = await treePng(m, s, 3); if (await download(fileName(m.title + ' tree', 'png'), dataURLBlob(t.png))) toast('Diagram downloaded'); }
+    else if (key === 'svg') { const css = await fontCSS(); if (await download(fileName(m.title + ' tree', 'svg'), treeSVG(m, s, { labels: true, css, bg: true }).svg, 'image/svg+xml')) toast('SVG downloaded'); }
+    else if (key === 'report') {
+      const html = await reportHTML(m, s); const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      let w = null; try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+      if (!w) { if (await download(fileName(m.title + ' report', 'html'), html, 'text/html')) toast('Report downloaded. Open it and print to PDF'); }
+      else toast('Report opened in a new tab');
+    }
+    else if (key === 'csv') { if (await download(fileName(m.title, 'csv'), csvText(m, s), 'text/csv')) toast('CSV downloaded'); }
+    else if (key === 'copy') { toast(await copyText(summaryText(m, s)) ? 'Summary copied' : 'Couldn’t copy. Your browser blocked the clipboard'); }
+    else if (key === 'link') { const l = await shareLink(m); toast(await copyText(l) ? 'Share link copied' : 'Couldn’t copy the link'); }
+    else if (key === 'json') { if (await download(fileName(m.title, 'json'), JSON.stringify({ app: 'emv-decision-tree', v: 1, model: m }, null, 2), 'application/json')) toast('Model file saved'); }
+  } catch (e) {
+    console.error(e);
+    toast(key === 'pptx' ? 'Couldn’t load the PowerPoint maker. Check your connection and try again' : 'Export failed. Try again');
+  } finally { btn?.classList.remove('busy'); }
+}
+async function openExport() {
+  const d = $('#dlgExport');
+  $('#expList').innerHTML = EXPORTS.map(x => `${x.sec ? `<div class="exp-sec">${esc(x.sec)}</div>` : ''}<button class="exp" data-act="exp" data-k="${x.key}"><span class="ic">${x.icon}</span><span><b>${esc(x.name)}</b><small>${esc(x.desc)}</small></span></button>`).join('');
+  $('#slidePrev').innerHTML = 'Preparing preview…';
+  d.showModal();
+  try { const png = await slidePng(); $('#slidePrev').innerHTML = `<img src="${png}" alt="Slide preview">`; } catch (e) { $('#slidePrev').textContent = 'Preview unavailable'; }
+}
+
+/* ---------- library / home ---------- */
+function newDecision(spec) {
+  const d = { id: uid(), created: Date.now(), updated: Date.now(), model: buildModel(spec) };
+  A.lib.decisions.push(d); writeLib(); return d;
+}
+function renderHome() {
+  const list = [...A.lib.decisions].sort((a, b) => b.updated - a.updated);
+  $('#home').innerHTML = `<div class="wrap">
+    ${A.storeOK ? '' : `<p class="warn-note">This browser is blocking storage, so decisions won’t be kept after you close the tab. Use Export, then Save model file, to keep your work.</p>`}
+    ${list.length ? `<div class="home-h"><div><h1>Your decisions</h1><p>Open a decision to change it, or start a new one.</p></div><div class="spacer"></div>
+      <label class="search">${I.search}<input id="search" placeholder="Search decisions" aria-label="Search decisions" value="${esc(A.search)}"></label></div>
+    <div class="grid" id="dgrid"><button class="newcard" data-act="new">${I.plus}<span>New decision</span></button>${list.map(cardHTML).join('')}<p class="empty-note" id="noMatch" hidden>No decisions match your search.</p></div>` : introHTML()}
+    <h2 class="section-h">Start from an example</h2><p class="section-p">Each one opens as a new decision you can change.</p>
+    <div class="tpl-grid">${EXAMPLES.map(tplHTML).join('')}</div>
+    <div class="home-foot">${I.folder}<span>Decisions are saved in this browser only.</span><button class="link-btn" data-act="backup">Back up all decisions</button><button class="link-btn" data-act="import">Import a file</button></div>
+  </div>`;
+  const si = $('#search'); if (si) si.addEventListener('input', e => { A.search = e.target.value; filterCards(); });
+  filterCards();
+}
+function introHTML() {
+  const ex = EXAMPLES[0]; const m = buildModel(ex.spec); const s = solve(m); const t = treeSVG(m, s, { labels: true, title: false, dark: isDark() });
+  return `<section class="intro">
+    <div class="intro-text">
+      <h1>Make the call with numbers you can defend.</h1>
+      <p>Lay out your options, what could happen and how likely it is. The tree does the expected monetary value (EMV) math, highlights the best path, and gives you a slide for your next meeting.</p>
+      <ol class="intro-steps">
+        <li><span><b>List your options</b> and what each costs up front.</span></li>
+        <li><span><b>Add what could happen</b>, with a likelihood and a cost or value for each outcome.</span></li>
+        <li><span><b>Get the answer</b>, then export it to PowerPoint, PDF, Excel or a share link.</span></li>
+      </ol>
+      <div class="intro-cta"><button class="btn primary lg" data-act="new">${I.plus}New decision</button><button class="btn lg" data-act="tpl" data-k="vendor">Open the example</button></div>
+    </div>
+    <div class="intro-art" aria-hidden="true"><svg viewBox="${t.vb}" preserveAspectRatio="xMidYMid meet">${t.inner}</svg></div>
+  </section>`;
+}
+function filterCards() {
+  const q = A.search.trim().toLowerCase(); let shown = 0;
+  $$('.dcard').forEach(c => { const ok = !q || c.dataset.title.includes(q); c.hidden = !ok; if (ok) shown++; });
+  const nm = $('#noMatch'); if (nm) nm.hidden = !(q && !shown);
+}
+function cardHTML(d) {
+  const m = d.model; let s; try { s = solve(m); } catch (e) { return ''; }
+  const { st, b, tie, nx } = ranked(m, s); const c = m.currency ?? '$';
+  const rec = !b ? `<span class="dot-warn"></span><span>Add options to get an answer</span>` : s.issues.length ? `<span class="dot-warn"></span><span>${plural(s.issues.length, 'input')} to finish</span>` :
+    `<span class="dot-gold"></span><span>${tie ? `Tie: ${esc(b.name)} and ${esc(nx.name)}` : `Go with ${esc(b.name)}`} (${fmt(b.ev, c)})</span>`;
+  return `<article class="dcard" data-act="open-d" data-id="${d.id}" data-title="${esc((m.title || 'untitled decision').toLowerCase())}" tabindex="0" aria-label="Open ${esc(m.title || 'Untitled decision')}">
+    <div class="thumb">${thumbSVG(m, s)}</div>
+    <div class="dcard-b"><div class="dcard-t"><span>${esc(m.title || 'Untitled decision')}</span><button class="icon-btn" data-act="dmenu" data-id="${d.id}" aria-label="Actions for this decision" aria-haspopup="menu">${I.more}</button></div>
+      <div class="dcard-rec">${rec}</div><div class="dcard-m">${plural(st.length, 'option')}, edited ${ago(d.updated)}</div></div></article>`;
+}
+function tplHTML(x) {
+  const m = buildModel(x.spec); const s = solve(m);
+  return `<button class="tpl" data-act="tpl" data-k="${x.key}"><div class="thumb">${thumbSVG(m, s)}</div><div class="tpl-b"><b>${esc(x.name)}</b><small>${esc(x.desc)}</small></div></button>`;
+}
+function openNewDialog() {
+  $('#tplGrid').innerHTML = `<button class="tpl" data-act="tpl" data-k="blank"><div class="thumb blank-thumb">${I.plus}</div><div class="tpl-b"><b>Blank decision</b><small>Two empty options to start from.</small></div></button>` + EXAMPLES.map(tplHTML).join('');
+  $('#dlgNew').showModal();
+}
+function decisionMenu(btn, id) {
+  const d = A.lib.decisions.find(x => x.id === id); if (!d) return;
+  openMenu(btn, [
+    { icon: I.open, label: 'Open', fn: () => go(d.id) },
+    { icon: I.copy, label: 'Duplicate', fn: () => dupDecision(d) },
+    { icon: I.file, label: 'Save model file', fn: () => download(fileName(d.model.title, 'json'), JSON.stringify({ app: 'emv-decision-tree', v: 1, model: d.model }, null, 2), 'application/json') },
+    '-',
+    { icon: I.trash, label: 'Delete', danger: true, fn: () => delDecision(d) },
+  ]);
+}
+function dupDecision(d) {
+  const n = { id: uid(), created: Date.now(), updated: Date.now(), model: JSON.parse(JSON.stringify(d.model)) };
+  n.model.title = (n.model.title || 'Untitled decision') + ' (copy)';
+  A.lib.decisions.push(n); writeLib();
+  if (document.body.dataset.view === 'home') renderHome(); else go(n.id);
+  toast('Decision duplicated');
+}
+function delDecision(d) {
+  const i = A.lib.decisions.indexOf(d); A.lib.decisions.splice(i, 1); writeLib();
+  if (A.cur && A.cur.id === d.id) { A.cur = null; location.hash = '#/'; } else renderHome();
+  toast(`Deleted “${d.model.title || 'Untitled decision'}”`, 'Undo', () => { A.lib.decisions.splice(i, 0, d); writeLib(); if (document.body.dataset.view === 'home') renderHome(); });
+}
+function importData(data) {
+  const add = m => { if (!m || !m.nodes || !m.root || !m.nodes[m.root]) throw new Error('bad'); const d = { id: uid(), created: Date.now(), updated: Date.now(), model: m }; A.lib.decisions.push(d); return d; };
+  let last = null, count = 0;
+  if (data && Array.isArray(data.decisions)) data.decisions.forEach(x => { last = add(x.model || x); count++; });
+  else if (data && data.model) { last = add(data.model); count = 1; }
+  else if (data && data.nodes) { last = add(data); count = 1; }
+  else throw new Error('bad');
+  writeLib(); return { last, count };
+}
+$('#fileIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const { last, count } = importData(JSON.parse(await f.text())); toast(count === 1 ? 'Decision imported' : `${count} decisions imported`); if (count === 1) go(last.id); else renderHome(); }
+  catch (err) { toast('That file isn’t a decision file from this app'); }
+});
+
+/* ---------- views & routing ---------- */
+function go(id) { location.hash = '#/d/' + id; }
+function showHome() {
+  toggleMax(false);
+  document.body.dataset.view = 'home'; A.cur = null; hideTip(); closeMenu();
+  document.title = 'EMV Decision Tree'; renderHome(); window.scrollTo(0, 0);
+}
+function openDecision(d) {
+  if (A.cur !== d) { A.cur = d; A.hist = []; A.fut = []; A.pending = false; A.snap = JSON.stringify(d.model); A.tg = null; A.bestSig = ''; A.wi = null; A.zoom = 'fit'; A.focusId = null; }
+  document.body.dataset.view = 'editor'; document.title = (d.model.title || 'Untitled decision') + ' · EMV Decision Tree';
+  A.sol = solve(d.model); renderBuild(); renderResults(); setSaved(); build.scrollTop = 0; $('#results').scrollTop = 0;
+}
+async function route() {
+  const h = location.hash;
+  if (h.startsWith('#share=')) {
+    try { const data = await readShare(h.slice(7)); const { last } = importData(data); history.replaceState(null, '', '#/d/' + last.id); openDecision(last); toast('Opened a shared decision. It’s saved to your list'); }
+    catch (e) { history.replaceState(null, '', '#/'); showHome(); toast('That share link is incomplete or broken'); }
+    return;
+  }
+  const mm = /^#\/d\/([\w-]+)/.exec(h);
+  if (mm) { const d = A.lib.decisions.find(x => x.id === mm[1]); if (d) { openDecision(d); return; } }
+  showHome();
+}
+addEventListener('hashchange', route);
+function toggleMax(force) {
+  const on = force ?? !document.body.classList.contains('tree-max');
+  document.body.classList.toggle('tree-max', on);
+  const b = $('#btnMax'); if (b) { b.setAttribute('aria-label', on ? 'Close the expanded diagram' : 'Expand the diagram'); b.innerHTML = on ? ic('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>') : ic('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'); }
+  requestAnimationFrame(applyZoom);
+}
+function setMTab(v) {
+  $('#editor').dataset.tab = v;
+  $$('.mtabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+  if (v === 'results') requestAnimationFrame(applyZoom);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- global click handling ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act, id = t.dataset.id;
+  switch (a) {
+    case 'go-home': location.hash = '#/'; break;
+    case 'new': openNewDialog(); break;
+    case 'import': $('#fileIn').click(); break;
+    case 'backup': download(`Decision trees backup ${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'emv-decision-tree', v: 1, decisions: A.lib.decisions }, null, 2), 'application/json').then(ok => ok && toast('Backup saved')); break;
+    case 'tpl': { const spec = t.dataset.k === 'blank' ? BLANK : EXAMPLES.find(x => x.key === t.dataset.k).spec; const d = newDecision(spec); $('#dlgNew').close(); go(d.id); if (t.dataset.k === 'blank') setTimeout(() => build.querySelector('.title-in')?.focus(), 60); break; }
+    case 'open-d': if (!e.target.closest('[data-act="dmenu"]')) go(id); break;
+    case 'dmenu': e.stopPropagation(); decisionMenu(t, id); break;
+    case 'dec-menu': openMenu(t, [
+      { icon: I.copy, label: 'Duplicate this decision', fn: () => dupDecision(A.cur) },
+      { icon: I.file, label: 'Save model file', fn: () => runExport('json') },
+      { icon: I.upload, label: 'Open a model file', fn: () => $('#fileIn').click() },
+      '-', { icon: I.trash, label: 'Delete this decision', danger: true, fn: () => delDecision(A.cur) }]); break;
+    case 'undo': undo(); break;
+    case 'redo': redo(); break;
+    case 'export': openExport(); break;
+    case 'exp': runExport(t.dataset.k, t); break;
+    case 'close-dlg': t.closest('dialog').close(); break;
+    case 'mode': structural(() => { M().mode = t.dataset.v; }); break;
+    case 'type': setType(id, t.dataset.t); break;
+    case 'add-kid': addKid(id); break;
+    case 'menu': nodeMenu(t, id); break;
+    case 'balance': balance(id); break;
+    case 'rm-cost': structural(() => { const n = M().nodes[id]; n.cost = ''; n.costOn = false; }); break;
+    case 'goto': reveal(id); if (t.dataset.f) setTimeout(() => focusField(id, t.dataset.f), 350); break;
+    case 'dtab': A.dtab = t.dataset.v; renderDetails(); break;
+    case 'mtab': setMTab(t.dataset.v); break;
+    case 'zoom-in': A.zoom = Math.min(2.5, A.zv * 1.2); applyZoom(); break;
+    case 'zoom-out': A.zoom = Math.max(0.3, A.zv / 1.2); applyZoom(); break;
+    case 'zoom-fit': A.zoom = A.zoom === 'fit' ? 1 : 'fit'; applyZoom(); break;
+    case 'quick-png': runExport('png'); break;
+    case 'tree-max': toggleMax(); break;
+    case 'copy-calc': copyText(calcSteps(M(), A.sol).map((x, i) => `${i + 1}. ${x.text}`).join('\n')).then(ok => toast(ok ? 'Steps copied' : 'Couldn’t copy')); break;
+    case 'exp-csv': runExport('csv'); break;
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('.dcard')) { go(e.target.dataset.id); return; }
+  if (e.key === 'Escape' && document.body.classList.contains('tree-max') && !menu.classList.contains('on')) { toggleMax(false); return; }
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && e.key.toLowerCase() === 'z' && document.body.dataset.view === 'editor') {
+    e.preventDefault(); if (e.shiftKey) redo(); else undo();
+  }
+  if (mod && e.key.toLowerCase() === 'y' && document.body.dataset.view === 'editor') { e.preventDefault(); redo(); }
+});
+$$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (A.cur) { A.tg = null; renderResults(); } else renderHome(); });
+
+/* ---------- start ---------- */
+A.lib = readLib();
+route();
+})();
+</script>
+</body>
+</html>
