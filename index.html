@@ -1398,7 +1398,7 @@ addEventListener('resize', () => { if (document.body.dataset.view === 'editor') 
 
 /* thumbnails */
 function thumbSVG(m, s) {
-  const t = treeSVG(m, s, { labels: false });
+  const t = treeSVG(m, s, { labels: false, dark: isDark() });
   return `<svg viewBox="${t.vb}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${t.inner}</svg>`;
 }
 
